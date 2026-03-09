@@ -10,7 +10,7 @@ function demo() {
   const message = createMessage({
     conversationId: conversation.conversationId,
     senderType: 'customer',
-    rawContent: '我这边有个论文，还需要图和一点程序，多久能做，怎么收费？',
+    rawContent: '我这边有个论文，还需要图和一点程序，多久能做，怎么收费？另外老师刚反馈还要我改一下。',
   });
 
   const result = handleMessage({ conversation, message });

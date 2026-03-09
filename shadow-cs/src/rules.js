@@ -13,11 +13,13 @@ const HIGH_RISK_PATTERNS = [
 ];
 
 const INTENT_RULES = [
-  { type: 'design_support', patterns: [/图/, /设计/, /排版/, /海报/, /PPT/i, /结构图/, /示意图/] },
-  { type: 'coding_support', patterns: [/程序/, /代码/, /python/i, /java/i, /web/i, /脚本/, /开发/] },
-  { type: 'academic_support', patterns: [/论文/, /课题/, /开题/, /文献/, /润色/, /选题/, /报告/, /答辩/] },
-  { type: 'pricing', patterns: [/多少钱/, /价格/, /报价/, /费用/, /怎么收费/] },
-  { type: 'deadline', patterns: [/多久/, /什么时候/, /截止/, /加急/, /几天/, /三天/, /一周/] },
+  { type: 'design_support', patterns: [/图/, /设计/, /排版/, /海报/, /PPT/i, /结构图/, /示意图/, /答辩展示图/] },
+  { type: 'coding_support', patterns: [/程序/, /代码/, /python/i, /java/i, /web/i, /脚本/, /开发/, /爬虫/, /调试/, /报错/] },
+  { type: 'academic_support', patterns: [/论文/, /课题/, /开题/, /文献/, /润色/, /选题/, /报告/, /答辩/, /研究计划/, /任务书/] },
+  { type: 'revision_request', patterns: [/修改/, /返修/, /调整/, /改一下/, /重做/, /优化一下/] },
+  { type: 'material_check', patterns: [/材料/, /资料/, /附件/, /发你/, /先看下/, /帮我看看/, /评估一下/] },
+  { type: 'pricing', patterns: [/多少钱/, /价格/, /报价/, /费用/, /怎么收费/, /预算/] },
+  { type: 'deadline', patterns: [/多久/, /什么时候/, /截止/, /加急/, /几天/, /三天/, /一周/, /今晚/, /明天/, /几点前/] },
 ];
 
 function detectRisks(text = '') {
@@ -55,6 +57,7 @@ function shouldHandoff({ risk, confidence, intents }) {
   if (risk?.isHighRisk) return true;
   if (confidence < 0.55) return true;
   if ((intents || []).includes('pricing') && (intents || []).includes('academic_support')) return true;
+  if ((intents || []).includes('revision_request') && (intents || []).includes('pricing')) return true;
   return false;
 }
 

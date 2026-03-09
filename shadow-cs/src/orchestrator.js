@@ -18,6 +18,10 @@ function selectDomainAgent(intent) {
       return () => ({ agent: 'pricing-agent', reply: '价格要看具体需求。你先把专业方向、交付内容、截止时间和现有材料发我，我先帮你判断工作量。' });
     case 'deadline':
       return () => ({ agent: 'deadline-agent', reply: '时间能不能接，要先看需求复杂度和截止节点。你把具体要求和最晚时间发我，我先给你判断。' });
+    case 'revision_request':
+      return () => ({ agent: 'revision-agent', reply: '修改这类需求可以先看原稿和你要改的点。你把当前版本、具体修改意见和截止时间发我，我先帮你评估工作量。' });
+    case 'material_check':
+      return () => ({ agent: 'material-check-agent', reply: '可以先帮你做材料初看。你把现有资料、目标和卡住的点发我，我先判断缺什么、下一步该怎么补。' });
     default:
       return () => ({ agent: 'general-agent', reply: '你先把具体需求发我，我先帮你判断属于哪一类，再往下拆。' });
   }
