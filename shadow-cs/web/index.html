@@ -29,10 +29,20 @@
       <header class="chat-header" id="chatHeader"></header>
       <section id="messageList" class="message-list"></section>
       <footer class="chat-input-bar">
-        <textarea id="messageInput" placeholder="输入客户新消息，模拟进入系统..."></textarea>
-        <div class="chat-actions">
-          <button id="simulateBtn" class="btn btn-primary">模拟客户发消息</button>
-          <button id="takeoverBtn" class="btn">人工接管</button>
+        <div class="input-section">
+          <label class="input-label">模拟客户消息</label>
+          <textarea id="messageInput" placeholder="输入客户新消息，模拟进入系统..."></textarea>
+          <div class="chat-actions">
+            <button id="simulateBtn" class="btn btn-primary">模拟客户发消息</button>
+            <button id="takeoverBtn" class="btn">人工接管</button>
+          </div>
+        </div>
+        <div class="input-section human-section">
+          <label class="input-label">人工回复</label>
+          <textarea id="humanReplyInput" placeholder="这里输入员工要发给客户的话..."></textarea>
+          <div class="chat-actions">
+            <button id="sendHumanReplyBtn" class="btn btn-primary">发送人工回复</button>
+          </div>
         </div>
       </footer>
     </main>

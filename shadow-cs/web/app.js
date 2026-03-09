@@ -10,8 +10,10 @@ const aiSummary = document.getElementById('aiSummary');
 const suggestedReply = document.getElementById('suggestedReply');
 const tracePanel = document.getElementById('tracePanel');
 const messageInput = document.getElementById('messageInput');
+const humanReplyInput = document.getElementById('humanReplyInput');
 const simulateBtn = document.getElementById('simulateBtn');
 const takeoverBtn = document.getElementById('takeoverBtn');
+const sendHumanReplyBtn = document.getElementById('sendHumanReplyBtn');
 const useReplyBtn = document.getElementById('useReplyBtn');
 const searchInput = document.getElementById('searchInput');
 
@@ -153,9 +155,24 @@ takeoverBtn.addEventListener('click', async () => {
   render();
 });
 
+sendHumanReplyBtn.addEventListener('click', async () => {
+  const text = humanReplyInput.value.trim();
+  if (!text) return;
+
+  const active = getActiveConversation();
+  const data = await api('/api/human-reply', {
+    method: 'POST',
+    body: JSON.stringify({ conversationId: active.id, text }),
+  });
+  const idx = state.conversations.findIndex((x) => x.id === data.conversation.id);
+  state.conversations[idx] = data.conversation;
+  humanReplyInput.value = '';
+  render();
+});
+
 useReplyBtn.addEventListener('click', () => {
-  messageInput.value = getActiveConversation().ai.suggestedReply;
-  messageInput.focus();
+  humanReplyInput.value = getActiveConversation().ai.suggestedReply;
+  humanReplyInput.focus();
 });
 
 searchInput.addEventListener('input', renderConversationList);
