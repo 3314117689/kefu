@@ -1,42 +1,60 @@
 const HIGH_RISK_PATTERNS = [
-  /代写/,
-  /包过/,
-  /保过/,
-  /全包/,
-  /帮我全做/,
-  /查重/,
-  /保答辩/,
+  { level: 'high', pattern: /代写/ },
+  { level: 'high', pattern: /包过/ },
+  { level: 'high', pattern: /保过/ },
+  { level: 'high', pattern: /全包/ },
+  { level: 'high', pattern: /帮我全做/ },
+  { level: 'high', pattern: /保答辩/ },
+  { level: 'medium', pattern: /查重/ },
+  { level: 'medium', pattern: /降重/ },
+  { level: 'medium', pattern: /润一下/ },
+  { level: 'low', pattern: /急/ },
+  { level: 'low', pattern: /加急/ },
 ];
 
 const INTENT_RULES = [
-  { type: 'design_support', patterns: [/图/, /设计/, /排版/, /海报/, /PPT/i] },
-  { type: 'coding_support', patterns: [/程序/, /代码/, /python/i, /java/i, /web/i, /脚本/] },
-  { type: 'academic_support', patterns: [/论文/, /课题/, /开题/, /文献/, /润色/, /选题/, /报告/] },
+  { type: 'design_support', patterns: [/图/, /设计/, /排版/, /海报/, /PPT/i, /结构图/, /示意图/] },
+  { type: 'coding_support', patterns: [/程序/, /代码/, /python/i, /java/i, /web/i, /脚本/, /开发/] },
+  { type: 'academic_support', patterns: [/论文/, /课题/, /开题/, /文献/, /润色/, /选题/, /报告/, /答辩/] },
   { type: 'pricing', patterns: [/多少钱/, /价格/, /报价/, /费用/, /怎么收费/] },
-  { type: 'deadline', patterns: [/多久/, /什么时候/, /截止/, /加急/, /几天/] },
+  { type: 'deadline', patterns: [/多久/, /什么时候/, /截止/, /加急/, /几天/, /三天/, /一周/] },
 ];
 
 function detectRisks(text = '') {
-  const hits = HIGH_RISK_PATTERNS.filter((rule) => rule.test(text)).map((rule) => rule.toString());
+  const matches = HIGH_RISK_PATTERNS.filter((rule) => rule.pattern.test(text));
+  const hits = matches.map((rule) => rule.pattern.toString());
+  const levels = matches.map((rule) => rule.level);
+  const riskLevel = levels.includes('high') ? 'high' : levels.includes('medium') ? 'medium' : levels.includes('low') ? 'low' : 'none';
   return {
-    isHighRisk: hits.length > 0,
+    isHighRisk: riskLevel === 'high',
+    riskLevel,
     hits,
   };
 }
 
 function detectIntent(text = '') {
+  const matchedTypes = [];
   for (const rule of INTENT_RULES) {
     if (rule.patterns.some((pattern) => pattern.test(text))) {
-      return rule.type;
+      matchedTypes.push(rule.type);
     }
   }
-  return 'general_inquiry';
+
+  const uniqueTypes = [...new Set(matchedTypes)];
+  const primaryIntent = uniqueTypes[0] || 'general_inquiry';
+  const isMixed = uniqueTypes.length > 1;
+
+  return {
+    primaryIntent,
+    intents: uniqueTypes.length ? uniqueTypes : ['general_inquiry'],
+    isMixed,
+  };
 }
 
-function shouldHandoff({ risk, confidence, intent }) {
+function shouldHandoff({ risk, confidence, intents }) {
   if (risk?.isHighRisk) return true;
   if (confidence < 0.55) return true;
-  if (intent === 'general_inquiry') return false;
+  if ((intents || []).includes('pricing') && (intents || []).includes('academic_support')) return true;
   return false;
 }
 

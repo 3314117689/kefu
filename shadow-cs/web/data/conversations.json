@@ -4,25 +4,34 @@
       "id": "conv_1",
       "name": "张同学",
       "channel": "企业微信",
-      "status": "人工已回复",
+      "status": "跟进中",
       "waitingHuman": false,
       "risk": false,
-      "summary": "人工已介入处理",
+      "summary": "最近意图：coding_support",
       "ai": {
-        "intent": "mixed_support",
-        "route": "academic-support-agent + design-support-agent + coding-support-agent",
-        "risk": "低",
-        "handoff": "是",
-        "suggestedReply": "先把专业、题目方向、截止时间，以及需要图还是程序支持说清楚，我先帮你拆需求和工作量。",
+        "intent": "coding_support",
+        "intents": [
+          "coding_support"
+        ],
+        "route": "coding-support-agent",
+        "risk": "无",
+        "handoff": "否",
+        "suggestedReply": "编程支持先评估。你把语言、功能要求、运行环境、截止时间和现有代码情况发我，我先判断复杂度。",
         "trace": {
           "route": [
             "intent-router-agent",
             "risk-control-agent",
-            "academic-support-agent",
+            "coding-support-agent",
+            "handoff-agent",
             "rewriter-agent"
           ],
           "confidence": 0.84,
-          "notes": "当前会话疑似混合需求，后续应支持多标签意图。"
+          "notes": "可由系统继续处理",
+          "riskHits": [],
+          "mixed": false,
+          "intents": [
+            "coding_support"
+          ]
         }
       },
       "messages": [
@@ -40,6 +49,16 @@
           "sender": "human",
           "text": "????????????????????????????????,???????",
           "time": "21:09"
+        },
+        {
+          "sender": "customer",
+          "text": "????????,??????Python??,?????????????",
+          "time": "23:46"
+        },
+        {
+          "sender": "ai",
+          "text": "编程支持先评估。你把语言、功能要求、运行环境、截止时间和现有代码情况发我，我先判断复杂度。",
+          "time": "23:46"
         }
       ]
     },
@@ -84,24 +103,27 @@
       "id": "conv_3",
       "name": "王女士",
       "channel": "淘宝",
-      "status": "新线索",
+      "status": "跟进中",
       "waitingHuman": false,
       "risk": false,
-      "summary": "纯设计咨询",
+      "summary": "最近意图：general_inquiry",
       "ai": {
-        "intent": "design_support",
-        "route": "design-support-agent",
+        "intent": "general_inquiry",
+        "route": "general-agent",
         "risk": "低",
         "handoff": "否",
-        "suggestedReply": "设计这块可以先接。你把用途、风格、尺寸和截止时间发我，我先帮你判断工作量。",
+        "suggestedReply": "你先把具体需求发我，我先帮你判断属于哪一类，再往下拆。",
         "trace": {
           "route": [
             "intent-router-agent",
-            "design-support-agent",
+            "risk-control-agent",
+            "general-agent",
+            "handoff-agent",
             "rewriter-agent"
           ],
-          "confidence": 0.82,
-          "notes": "常规设计咨询，可继续自动跟进。"
+          "confidence": 0.6,
+          "notes": "可由系统继续处理",
+          "riskHits": []
         }
       },
       "messages": [
@@ -109,6 +131,16 @@
           "sender": "customer",
           "text": "可以帮我做答辩展示图吗？",
           "time": "14:21"
+        },
+        {
+          "sender": "customer",
+          "text": "???????,????????,???????????????",
+          "time": "23:45"
+        },
+        {
+          "sender": "ai",
+          "text": "你先把具体需求发我，我先帮你判断属于哪一类，再往下拆。",
+          "time": "23:45"
         }
       ]
     }

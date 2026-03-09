@@ -1,7 +1,7 @@
 const { shouldHandoff } = require('../rules');
 
-function runHandoff({ risk, confidence, intent }) {
-  const handoff = shouldHandoff({ risk, confidence, intent });
+function runHandoff({ risk, confidence, intent, intents }) {
+  const handoff = shouldHandoff({ risk, confidence, intent, intents });
   return {
     agent: 'handoff-agent',
     handoff,

@@ -28,12 +28,18 @@ function handleMessage({ conversation, message }) {
   const risk = runRiskControl(message);
   const domainAgent = selectDomainAgent(route.intent);
   const domainResult = domainAgent(message);
-  const handoff = runHandoff({ risk, confidence: route.confidence, intent: route.intent });
+  const handoff = runHandoff({ risk, confidence: route.confidence, intents: route.intents });
 
   let finalReply = domainResult.reply;
 
+  if (route.isMixed) {
+    finalReply = `我先看了一下，这条需求里同时有 ${route.intents.join('、')}。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。`;
+  }
+
   if (risk.isHighRisk) {
     finalReply = '这类需求我先不直接给承诺。你先把具体背景、已有材料和目标发我，我先帮你整理成可评估的需求，再看怎么继续。';
+  } else if (risk.riskLevel === 'medium') {
+    finalReply += ' 这条我会建议先谨慎评估，再决定怎么接。';
   }
 
   if (handoff.handoff) {
@@ -46,8 +52,10 @@ function handleMessage({ conversation, message }) {
     conversation: {
       ...conversation,
       intentType: route.intent,
+      intentTags: route.intents,
       status: handoff.handoff ? 'pending_human' : 'in_progress',
       riskFlags: risk.hits,
+      riskLevel: risk.riskLevel,
       lastMessageAt: message.timestamp,
     },
     message: {

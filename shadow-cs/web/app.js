@@ -56,7 +56,7 @@ function renderConversationList() {
         <div class="badges">
           ${item.waitingHuman ? '<span class="badge warning">待人工</span>' : ''}
           ${item.risk ? '<span class="badge danger">风险</span>' : ''}
-          <span class="badge">${item.ai.intent}</span>
+          ${(item.ai.intents || [item.ai.intent]).map((tag) => `<span class="badge">${tag}</span>`).join('')}
         </div>
       </div>
     `;
@@ -91,7 +91,8 @@ function renderMessages(conversation) {
 
 function renderInspector(conversation) {
   const info = [
-    ['当前意图', conversation.ai.intent],
+    ['主意图', conversation.ai.intent],
+    ['意图标签', (conversation.ai.intents || [conversation.ai.intent]).join(' / ')],
     ['推荐路由', conversation.ai.route],
     ['风险等级', conversation.ai.risk],
     ['建议转人工', conversation.ai.handoff],

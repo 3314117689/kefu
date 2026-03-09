@@ -77,12 +77,13 @@ async function handleApi(req, res) {
       conversation.messages.push({ sender: 'ai', text: result.reply, time: aiTime });
       conversation.status = result.conversation.status === 'pending_human' ? '待人工' : '跟进中';
       conversation.waitingHuman = Boolean(result.message.needsHumanReview);
-      conversation.risk = Boolean(result.trace.risk.isHighRisk);
-      conversation.summary = `最近意图：${result.conversation.intentType}`;
+      conversation.risk = result.trace.risk.riskLevel !== 'none';
+      conversation.summary = `最近意图：${(result.conversation.intentTags || [result.conversation.intentType]).join(' / ')}`;
       conversation.ai = {
         intent: result.conversation.intentType,
+        intents: result.conversation.intentTags || [result.conversation.intentType],
         route: result.trace.domainResult.agent,
-        risk: result.trace.risk.isHighRisk ? '高' : '低',
+        risk: result.trace.risk.riskLevel === 'high' ? '高' : result.trace.risk.riskLevel === 'medium' ? '中' : result.trace.risk.riskLevel === 'low' ? '低' : '无',
         handoff: result.trace.handoff.handoff ? '是' : '否',
         suggestedReply: result.reply,
         trace: {
@@ -96,6 +97,8 @@ async function handleApi(req, res) {
           confidence: result.trace.route.confidence,
           notes: result.trace.handoff.reason,
           riskHits: result.trace.risk.hits,
+          mixed: result.trace.route.isMixed,
+          intents: result.trace.route.intents,
         }
       };
 
