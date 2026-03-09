@@ -1,0 +1,73 @@
+const { runIntentRouter } = require('./agents/intent-router');
+const { runAcademicSupport } = require('./agents/academic-support');
+const { runDesignSupport } = require('./agents/design-support');
+const { runCodingSupport } = require('./agents/coding-support');
+const { runRiskControl } = require('./agents/risk-control');
+const { runHandoff } = require('./agents/handoff');
+const { runRewriter } = require('./agents/rewriter');
+
+function selectDomainAgent(intent) {
+  switch (intent) {
+    case 'academic_support':
+      return runAcademicSupport;
+    case 'design_support':
+      return runDesignSupport;
+    case 'coding_support':
+      return runCodingSupport;
+    case 'pricing':
+      return () => ({ agent: 'pricing-agent', reply: '价格要看具体需求。你先把专业方向、交付内容、截止时间和现有材料发我，我先帮你判断工作量。' });
+    case 'deadline':
+      return () => ({ agent: 'deadline-agent', reply: '时间能不能接，要先看需求复杂度和截止节点。你把具体要求和最晚时间发我，我先给你判断。' });
+    default:
+      return () => ({ agent: 'general-agent', reply: '你先把具体需求发我，我先帮你判断属于哪一类，再往下拆。' });
+  }
+}
+
+function handleMessage({ conversation, message }) {
+  const route = runIntentRouter(message);
+  const risk = runRiskControl(message);
+  const domainAgent = selectDomainAgent(route.intent);
+  const domainResult = domainAgent(message);
+  const handoff = runHandoff({ risk, confidence: route.confidence, intent: route.intent });
+
+  let finalReply = domainResult.reply;
+
+  if (risk.isHighRisk) {
+    finalReply = '这类需求我先不直接给承诺。你先把具体背景、已有材料和目标发我，我先帮你整理成可评估的需求，再看怎么继续。';
+  }
+
+  if (handoff.handoff) {
+    finalReply += ' 这条我建议进入人工复核。';
+  }
+
+  const rewritten = runRewriter(finalReply);
+
+  return {
+    conversation: {
+      ...conversation,
+      intentType: route.intent,
+      status: handoff.handoff ? 'pending_human' : 'in_progress',
+      riskFlags: risk.hits,
+      lastMessageAt: message.timestamp,
+    },
+    message: {
+      ...message,
+      intentSnapshot: route.intent,
+      handledByAgent: domainResult.agent,
+      confidence: route.confidence,
+      needsHumanReview: handoff.handoff,
+    },
+    trace: {
+      route,
+      risk,
+      domainResult,
+      handoff,
+      rewritten,
+    },
+    reply: rewritten.reply,
+  };
+}
+
+module.exports = {
+  handleMessage,
+};
