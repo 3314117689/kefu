@@ -42,10 +42,12 @@ body { margin: 0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", san
 .message-row { display: flex; }
 .message-row.customer { justify-content: flex-start; }
 .message-row.ai, .message-row.human { justify-content: flex-end; }
+.message-row.system { justify-content: center; }
 .message-bubble { max-width: 78%; padding: 12px 14px; border-radius: 16px; line-height: 1.5; box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05); }
 .message-row.customer .message-bubble { background: #fff; border: 1px solid var(--border); }
 .message-row.ai .message-bubble { background: #dbeafe; color: #1e3a8a; }
 .message-row.human .message-bubble { background: #dcfce7; color: #166534; }
+.message-row.system .message-bubble { background: #f8fafc; color: #475569; border: 1px dashed var(--border); box-shadow: none; }
 .message-meta { margin-top: 6px; font-size: 11px; color: var(--muted); }
 .chat-input-bar { padding: 16px; border-top: 1px solid var(--border); background: #fff; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .input-section { display: flex; flex-direction: column; }

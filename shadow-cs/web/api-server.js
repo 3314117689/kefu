@@ -75,10 +75,13 @@ async function handleApi(req, res) {
 
       const aiTime = nowTime();
       conversation.messages.push({ sender: 'ai', text: result.reply, time: aiTime });
+      const handoffReason = result.trace.handoff.reason;
       conversation.status = result.conversation.status === 'pending_human' ? '待人工' : '跟进中';
       conversation.waitingHuman = Boolean(result.message.needsHumanReview);
       conversation.risk = result.trace.risk.riskLevel !== 'none';
-      conversation.summary = `最近意图：${(result.conversation.intentTags || [result.conversation.intentType]).join(' / ')}`;
+      conversation.summary = result.message.needsHumanReview
+        ? `待人工：${handoffReason}`
+        : `最近意图：${(result.conversation.intentTags || [result.conversation.intentType]).join(' / ')}`;
       conversation.ai = {
         intent: result.conversation.intentType,
         intents: result.conversation.intentTags || [result.conversation.intentType],
@@ -86,6 +89,7 @@ async function handleApi(req, res) {
         risk: result.trace.risk.riskLevel === 'high' ? '高' : result.trace.risk.riskLevel === 'medium' ? '中' : result.trace.risk.riskLevel === 'low' ? '低' : '无',
         handoff: result.trace.handoff.handoff ? '是' : '否',
         suggestedReply: result.reply,
+        handoffReason,
         trace: {
           route: [
             result.trace.route.agent,
@@ -114,9 +118,13 @@ async function handleApi(req, res) {
       const body = await parseBody(req);
       const conversation = store.conversations.find((x) => x.id === body.conversationId);
       if (!conversation) return sendJson(res, 404, { error: 'conversation not found' });
+      const reason = String(body.reason || '').trim() || '人工主动接管';
       conversation.waitingHuman = true;
       conversation.status = '人工接管中';
+      conversation.summary = `人工接管中：${reason}`;
       conversation.ai.handoff = '是';
+      conversation.ai.handoffReason = reason;
+      conversation.messages.push({ sender: 'system', text: `系统：已转人工接管（${reason}）`, time: nowTime() });
       persist();
       return sendJson(res, 200, { conversation });
     } catch (err) {
@@ -137,6 +145,8 @@ async function handleApi(req, res) {
       conversation.waitingHuman = false;
       conversation.status = '人工已回复';
       conversation.summary = '人工已介入处理';
+      conversation.ai.handoff = '否';
+      conversation.ai.handoffReason = '人工已完成本轮处理';
       persist();
       return sendJson(res, 200, { conversation });
     } catch (err) {

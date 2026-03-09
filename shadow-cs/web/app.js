@@ -50,7 +50,7 @@ function renderConversationList() {
         </div>
         <div class="conversation-preview">${lastMsg}</div>
         <div class="conversation-bottom">
-          <div class="conversation-meta">${item.status}</div>
+          <div class="conversation-meta">${item.status}${item.ai?.handoffReason ? ` · ${item.ai.handoffReason}` : ''}</div>
           <div class="conversation-meta">${item.messages[item.messages.length - 1]?.time || '--:--'}</div>
         </div>
         <div class="badges">
@@ -82,7 +82,7 @@ function renderMessages(conversation) {
     <div class="message-row ${msg.sender}">
       <div class="message-bubble">
         <div>${msg.text}</div>
-        <div class="message-meta">${msg.sender === 'customer' ? '客户' : msg.sender === 'ai' ? 'AI' : '人工'} · ${msg.time}</div>
+        <div class="message-meta">${msg.sender === 'customer' ? '客户' : msg.sender === 'ai' ? 'AI' : msg.sender === 'system' ? '系统' : '人工'} · ${msg.time}</div>
       </div>
     </div>
   `).join('');
@@ -96,6 +96,7 @@ function renderInspector(conversation) {
     ['推荐路由', conversation.ai.route],
     ['风险等级', conversation.ai.risk],
     ['建议转人工', conversation.ai.handoff],
+    ['转人工原因', conversation.ai.handoffReason || '无'],
     ['会话状态', conversation.status],
   ];
 
@@ -147,9 +148,12 @@ simulateBtn.addEventListener('click', async () => {
 
 takeoverBtn.addEventListener('click', async () => {
   const active = getActiveConversation();
+  const reason = window.prompt('填写人工接管原因（可留空）', active.ai?.handoffReason || '人工主动接管');
+  if (reason === null) return;
+
   const data = await api('/api/takeover', {
     method: 'POST',
-    body: JSON.stringify({ conversationId: active.id }),
+    body: JSON.stringify({ conversationId: active.id, reason }),
   });
   const idx = state.conversations.findIndex((x) => x.id === data.conversation.id);
   state.conversations[idx] = data.conversation;
