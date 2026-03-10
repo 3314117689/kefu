@@ -349,6 +349,10 @@ function renderInspector(conversation) {
   tracePanel.textContent = JSON.stringify(traceView, null, 2);
 }
 
+function getDraftBlocks() {
+  return humanReplyInput.value.trim().split(/\n\s*\n/).filter(Boolean);
+}
+
 function updateDraftHint() {
   const text = humanReplyInput.value.trim();
   if (!text) {
@@ -357,7 +361,7 @@ function updateDraftHint() {
     return;
   }
 
-  const blocks = text.split(/\n\s*\n/).filter(Boolean);
+  const blocks = getDraftBlocks();
   if (blocks.length >= 2) {
     humanDraftHint.textContent = '当前会话草稿已保存 · 已追加建议内容';
     humanDraftHint.className = 'draft-hint appended';
@@ -423,6 +427,12 @@ takeoverBtn.addEventListener('click', async () => {
 sendHumanReplyBtn.addEventListener('click', async () => {
   const text = humanReplyInput.value.trim();
   if (!text) return;
+
+  const blocks = getDraftBlocks();
+  if (blocks.length >= 2) {
+    const confirmed = window.confirm('当前草稿包含多段内容，可能混入了建议回复。确认直接发送？');
+    if (!confirmed) return;
+  }
 
   const active = getActiveConversation();
   const data = await api('/api/human-reply', {
