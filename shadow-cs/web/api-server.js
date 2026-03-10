@@ -13,7 +13,7 @@ const mime = {
   '.json': 'application/json; charset=utf-8',
 };
 
-let store = loadStore();
+let store = { conversations: [] };
 
 const INTENT_LABELS = {
   design_support: '设计支持',
@@ -116,13 +116,13 @@ function parseBody(req) {
   });
 }
 
-function persist() {
-  saveStore(store);
+async function persist() {
+  await saveStore(store);
 }
 
 async function handleApi(req, res) {
   if (req.method === 'GET' && req.url === '/api/conversations') {
-    store = loadStore();
+    store = await loadStore();
     store.conversations = store.conversations.map(normalizeConversation);
     return sendJson(res, 200, { conversations: store.conversations });
   }
@@ -198,7 +198,7 @@ async function handleApi(req, res) {
 
       normalizeConversation(conversation);
       store.conversations.unshift(conversation);
-      persist();
+      await persist();
       return sendJson(res, 200, { conversation });
     } catch (err) {
       return sendJson(res, 500, { error: err.message });
@@ -262,7 +262,7 @@ async function handleApi(req, res) {
       };
 
       normalizeConversation(conversation);
-      persist();
+      await persist();
       return sendJson(res, 200, { conversation });
     } catch (err) {
       return sendJson(res, 500, { error: err.message });
@@ -282,7 +282,7 @@ async function handleApi(req, res) {
       conversation.ai.handoffReason = reason;
       conversation.messages.push({ sender: 'system', text: `系统：已转人工接管（${reason}）`, time: nowTime() });
       normalizeConversation(conversation);
-      persist();
+      await persist();
       return sendJson(res, 200, { conversation });
     } catch (err) {
       return sendJson(res, 500, { error: err.message });
@@ -305,7 +305,7 @@ async function handleApi(req, res) {
       conversation.ai.handoff = '否';
       conversation.ai.handoffReason = '人工已完成本轮处理';
       normalizeConversation(conversation);
-      persist();
+      await persist();
       return sendJson(res, 200, { conversation });
     } catch (err) {
       return sendJson(res, 500, { error: err.message });

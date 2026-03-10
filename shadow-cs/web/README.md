@@ -36,12 +36,13 @@ http://localhost:3031
 
 ## 数据保存位置
 
-会话数据保存在：
+会话数据现在默认保存在 SQLite：
 
 ```txt
-shadow-cs/web/data/conversations.json
+shadow-cs/web/data/shadow-cs.sqlite
 ```
 
+如果目录里已有旧的 `shadow-cs/web/data/conversations.json`，首次启动时会自动迁移导入。
 服务重启后仍会保留。
 
 ## 当前能力

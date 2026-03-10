@@ -1,8 +1,10 @@
 const fs = require('fs');
 const path = require('path');
+const initSqlJs = require('sql.js');
 
 const dataDir = path.join(__dirname, 'data');
 const dataFile = path.join(dataDir, 'conversations.json');
+const dbFile = path.join(dataDir, 'shadow-cs.sqlite');
 
 const defaultData = {
   conversations: [
@@ -83,26 +85,93 @@ const defaultData = {
   ]
 };
 
-function ensureDataFile() {
+let sqlJsReady;
+
+function ensureDataDir() {
   if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-  if (!fs.existsSync(dataFile)) {
-    fs.writeFileSync(dataFile, JSON.stringify(defaultData, null, 2), 'utf8');
+}
+
+function getSqlJs() {
+  if (!sqlJsReady) {
+    sqlJsReady = initSqlJs({
+      locateFile: (file) => path.join(__dirname, '..', 'node_modules', 'sql.js', 'dist', file),
+    });
   }
+  return sqlJsReady;
 }
 
-function loadStore() {
-  ensureDataFile();
-  const raw = fs.readFileSync(dataFile, 'utf8');
-  return JSON.parse(raw);
+function openDatabase(SQL) {
+  ensureDataDir();
+  const buffer = fs.existsSync(dbFile) ? fs.readFileSync(dbFile) : null;
+  const db = buffer ? new SQL.Database(buffer) : new SQL.Database();
+  db.run(`
+    CREATE TABLE IF NOT EXISTS conversations (
+      id TEXT PRIMARY KEY,
+      payload TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+  migrateLegacyJsonIfNeeded(db);
+  return db;
 }
 
-function saveStore(data) {
-  ensureDataFile();
-  fs.writeFileSync(dataFile, JSON.stringify(data, null, 2), 'utf8');
+function migrateLegacyJsonIfNeeded(db) {
+  const result = db.exec('SELECT COUNT(*) AS count FROM conversations;');
+  const count = result[0]?.values?.[0]?.[0] || 0;
+  if (count > 0) return;
+
+  let seed = defaultData;
+  if (fs.existsSync(dataFile)) {
+    try {
+      seed = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
+    } catch (_) {
+      seed = defaultData;
+    }
+  }
+
+  const items = Array.isArray(seed.conversations) ? seed.conversations : [];
+  const stmt = db.prepare('INSERT OR REPLACE INTO conversations (id, payload, updated_at) VALUES (?, ?, ?)');
+  const now = new Date().toISOString();
+  for (const conversation of items) {
+    stmt.run([conversation.id, JSON.stringify(conversation), now]);
+  }
+  stmt.free();
+  persistDb(db);
+}
+
+function persistDb(db) {
+  const data = db.export();
+  fs.writeFileSync(dbFile, Buffer.from(data));
+}
+
+async function loadStore() {
+  const SQL = await getSqlJs();
+  const db = openDatabase(SQL);
+  const result = db.exec('SELECT payload FROM conversations ORDER BY updated_at DESC, id DESC;');
+  const conversations = (result[0]?.values || []).map(([payload]) => JSON.parse(payload));
+  db.close();
+  return { conversations };
+}
+
+async function saveStore(data) {
+  const SQL = await getSqlJs();
+  const db = openDatabase(SQL);
+  const conversations = Array.isArray(data?.conversations) ? data.conversations : [];
+
+  db.run('DELETE FROM conversations;');
+  const stmt = db.prepare('INSERT OR REPLACE INTO conversations (id, payload, updated_at) VALUES (?, ?, ?)');
+  const now = new Date().toISOString();
+  for (const conversation of conversations) {
+    stmt.run([conversation.id, JSON.stringify(conversation), now]);
+  }
+  stmt.free();
+  persistDb(db);
+  db.close();
 }
 
 module.exports = {
   loadStore,
   saveStore,
   dataFile,
+  dbFile,
 };

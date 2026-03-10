@@ -11,7 +11,7 @@
 ## P1
 
 - [x] Web API
-- [x] 本地 JSON 存储或 SQLite（当前为本地 JSON）
+- [x] 本地 JSON 存储或 SQLite（当前已切到 SQLite，兼容导入旧 JSON）
 - [x] 更细的意图分类（补充修改需求 / 材料评估）
 - [x] 更真实的回复风格模板
 - [x] 人工接管状态流转
