@@ -15,6 +15,36 @@ const mime = {
 
 let store = loadStore();
 
+const INTENT_LABELS = {
+  design_support: '设计支持',
+  coding_support: '编程支持',
+  academic_support: '学术支持',
+  revision_request: '修改需求',
+  material_check: '材料评估',
+  pricing: '报价咨询',
+  deadline: '工期咨询',
+  general_inquiry: '通用咨询',
+};
+
+function formatIntentLabel(intent) {
+  return INTENT_LABELS[intent] || intent;
+}
+
+function formatIntentLabels(intents = []) {
+  return intents.map(formatIntentLabel);
+}
+
+function buildSummary(result) {
+  const labels = formatIntentLabels(result.conversation.intentTags || [result.conversation.intentType]);
+  if (result.message.needsHumanReview) {
+    return `待人工：${result.trace.handoff.reason}`;
+  }
+  if (result.trace.route.isMixed) {
+    return `混合需求：${labels.join(' / ')}`;
+  }
+  return `最近意图：${labels.join(' / ')}`;
+}
+
 function nowTime() {
   const d = new Date();
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -79,12 +109,12 @@ async function handleApi(req, res) {
       conversation.status = result.conversation.status === 'pending_human' ? '待人工' : '跟进中';
       conversation.waitingHuman = Boolean(result.message.needsHumanReview);
       conversation.risk = result.trace.risk.riskLevel !== 'none';
-      conversation.summary = result.message.needsHumanReview
-        ? `待人工：${handoffReason}`
-        : `最近意图：${(result.conversation.intentTags || [result.conversation.intentType]).join(' / ')}`;
+      conversation.summary = buildSummary(result);
       conversation.ai = {
         intent: result.conversation.intentType,
+        intentLabel: formatIntentLabel(result.conversation.intentType),
         intents: result.conversation.intentTags || [result.conversation.intentType],
+        intentLabels: formatIntentLabels(result.conversation.intentTags || [result.conversation.intentType]),
         route: result.trace.domainResult.agent,
         risk: result.trace.risk.riskLevel === 'high' ? '高' : result.trace.risk.riskLevel === 'medium' ? '中' : result.trace.risk.riskLevel === 'low' ? '低' : '无',
         handoff: result.trace.handoff.handoff ? '是' : '否',
@@ -103,6 +133,7 @@ async function handleApi(req, res) {
           riskHits: result.trace.risk.hits,
           mixed: result.trace.route.isMixed,
           intents: result.trace.route.intents,
+          intentLabels: formatIntentLabels(result.trace.route.intents),
         }
       };
 
