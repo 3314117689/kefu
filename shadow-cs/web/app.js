@@ -90,6 +90,21 @@ function getConversationPriority(item) {
   return score;
 }
 
+function getPendingReason(item) {
+  const messages = item.messages || [];
+  const lastMessage = messages[messages.length - 1];
+  const checklistCount = (item.ai?.checklist || []).length;
+
+  if (item.risk && item.waitingHuman) return '需人工接手，且存在风险';
+  if (item.waitingHuman) return '待人工接手处理';
+  if (item.risk) return '存在风险，暂不宜自动承诺';
+  if (lastMessage?.sender === 'customer' && checklistCount >= 4) return '客户刚回复，待补关键信息';
+  if (lastMessage?.sender === 'customer') return '客户刚回复，建议优先查看';
+  if (item.ai?.trace?.mixed) return '混合需求，建议先拆模块';
+  if (item.status === '人工已回复') return '已人工介入，等客户补材料';
+  return '当前可继续跟进';
+}
+
 function renderConversationList() {
   const keyword = searchInput.value.trim();
   const filtered = state.conversations.filter((item) => {
@@ -113,6 +128,7 @@ function renderConversationList() {
     const statusTone = getStatusTone(item);
     const statusLabel = getStatusLabel(item);
     const signals = getConversationSignals(item);
+    const pendingReason = getPendingReason(item);
     return `
       <div class="conversation-item ${item.id === state.activeConversationId ? 'active' : ''}" data-id="${item.id}">
         <div class="conversation-top">
@@ -121,6 +137,7 @@ function renderConversationList() {
         </div>
         <div class="conversation-preview">${lastMsg}</div>
         <div class="summary-line">${item.summary || '暂无摘要'}</div>
+        <div class="pending-reason">${pendingReason}</div>
         <div class="conversation-bottom">
           <div class="conversation-meta"><span class="status-pill ${statusTone}">${statusLabel}</span>${item.ai?.handoffReason ? ` · ${item.ai.handoffReason}` : ''}</div>
           <div class="conversation-meta">${item.messages[item.messages.length - 1]?.time || '--:--'}</div>

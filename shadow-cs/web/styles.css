@@ -32,6 +32,7 @@ body { margin: 0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", san
 .conversation-name { font-weight: 600; }
 .conversation-preview, .conversation-meta { color: var(--muted); font-size: 12px; }
 .summary-line { margin-top: 6px; font-size: 12px; color: #334155; line-height: 1.5; }
+.pending-reason { margin-top: 6px; font-size: 12px; color: #475569; line-height: 1.5; }
 .signals { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .signal-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; }
 .signal-pill.warning { background: #fff7ed; color: #c2410c; }
