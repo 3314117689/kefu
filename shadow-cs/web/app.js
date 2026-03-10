@@ -74,6 +74,22 @@ function getConversationSignals(item) {
   return signals.slice(0, 4);
 }
 
+function getConversationPriority(item) {
+  const messages = item.messages || [];
+  const lastMessage = messages[messages.length - 1];
+  const checklistCount = (item.ai?.checklist || []).length;
+  let score = 0;
+
+  if (item.risk) score += 100;
+  if (item.waitingHuman) score += 80;
+  if (lastMessage?.sender === 'customer') score += 40;
+  if (checklistCount >= 4) score += 20;
+  if (item.ai?.trace?.mixed) score += 15;
+  if (item.status === '人工已回复') score -= 10;
+
+  return score;
+}
+
 function renderConversationList() {
   const keyword = searchInput.value.trim();
   const filtered = state.conversations.filter((item) => {
@@ -84,8 +100,12 @@ function renderConversationList() {
   });
 
   const ranked = filtered.sort((a, b) => {
-    const score = (item) => (item.waitingHuman ? 30 : 0) + (item.risk ? 20 : 0) + (item.ai?.trace?.mixed ? 10 : 0);
-    return score(b) - score(a);
+    const diff = getConversationPriority(b) - getConversationPriority(a);
+    if (diff !== 0) return diff;
+
+    const aLastTime = a.messages[a.messages.length - 1]?.time || '';
+    const bLastTime = b.messages[b.messages.length - 1]?.time || '';
+    return bLastTime.localeCompare(aLastTime);
   });
 
   conversationList.innerHTML = ranked.map((item) => {
