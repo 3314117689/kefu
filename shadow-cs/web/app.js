@@ -3,6 +3,7 @@ const state = {
   conversations: [],
   humanDrafts: {},
   draftSources: {},
+  messageDrafts: {},
 };
 
 const conversationList = document.getElementById('conversationList');
@@ -16,6 +17,8 @@ const internalNote = document.getElementById('internalNote');
 const recommendedActions = document.getElementById('recommendedActions');
 const tracePanel = document.getElementById('tracePanel');
 const messageInput = document.getElementById('messageInput');
+const messageDraftHint = document.getElementById('messageDraftHint');
+const messageGuardHint = document.getElementById('messageGuardHint');
 const humanReplyInput = document.getElementById('humanReplyInput');
 const humanDraftHint = document.getElementById('humanDraftHint');
 const draftSourceHint = document.getElementById('draftSourceHint');
@@ -64,10 +67,11 @@ function switchConversation(nextId) {
   const currentId = state.activeConversationId;
   if (currentId && currentId !== nextId) {
     state.humanDrafts[currentId] = humanReplyInput.value;
+    state.messageDrafts[currentId] = messageInput.value;
   }
 
   state.activeConversationId = nextId;
-  messageInput.value = '';
+  messageInput.value = state.messageDrafts[nextId] || '';
   humanReplyInput.value = state.humanDrafts[nextId] || '';
   if (!state.humanDrafts[nextId]) {
     state.draftSources[nextId] = '';
@@ -387,6 +391,24 @@ function updateDraftHint() {
   draftSourceHint.textContent = `最近修改：${state.draftSources[state.activeConversationId] || '手动输入'}`;
 }
 
+function updateMessageDraftHint() {
+  const text = messageInput.value.trim();
+  if (!text) {
+    messageDraftHint.textContent = '当前无模拟输入';
+    messageDraftHint.className = 'draft-hint';
+    messageGuardHint.textContent = '仅用于本地测试，不会真的发给客户。';
+    return;
+  }
+
+  const looksTooLong = text.length > 120;
+  const hasMultipleLines = text.split(/\n/).filter(Boolean).length >= 3;
+  messageDraftHint.textContent = '当前会话模拟输入已保存';
+  messageDraftHint.className = 'draft-hint saved';
+  messageGuardHint.textContent = looksTooLong || hasMultipleLines
+    ? '这条模拟消息偏长，发送前建议确认不是误粘贴整段内容。'
+    : '仅用于本地测试，不会真的发给客户。';
+}
+
 function render() {
   if (!state.conversations.length) return;
   const active = getActiveConversation();
@@ -396,7 +418,9 @@ function render() {
   renderChatOverview(active);
   renderMessages(active);
   renderInspector(active);
+  messageInput.value = state.messageDrafts[active.id] || messageInput.value || '';
   humanReplyInput.value = state.humanDrafts[active.id] || humanReplyInput.value || '';
+  updateMessageDraftHint();
   updateDraftHint();
   clearSuggestedBtn.disabled = getDraftBlocks().length < 2;
 }
@@ -414,6 +438,13 @@ simulateBtn.addEventListener('click', async () => {
   const text = messageInput.value.trim();
   if (!text) return;
 
+  const looksTooLong = text.length > 120;
+  const hasMultipleLines = text.split(/\n/).filter(Boolean).length >= 3;
+  if (looksTooLong || hasMultipleLines) {
+    const confirmed = window.confirm('这条模拟客户消息偏长，可能是误粘贴的大段内容。确认继续模拟发送？');
+    if (!confirmed) return;
+  }
+
   const active = getActiveConversation();
   const data = await api('/api/message', {
     method: 'POST',
@@ -422,8 +453,16 @@ simulateBtn.addEventListener('click', async () => {
 
   const idx = state.conversations.findIndex((x) => x.id === data.conversation.id);
   state.conversations[idx] = data.conversation;
+  state.messageDrafts[active.id] = '';
   messageInput.value = '';
   render();
+});
+
+messageInput.addEventListener('input', () => {
+  const active = getActiveConversation();
+  if (!active) return;
+  state.messageDrafts[active.id] = messageInput.value;
+  updateMessageDraftHint();
 });
 
 takeoverBtn.addEventListener('click', async () => {
