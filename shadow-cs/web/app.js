@@ -8,6 +8,7 @@ const chatHeader = document.getElementById('chatHeader');
 const messageList = document.getElementById('messageList');
 const aiSummary = document.getElementById('aiSummary');
 const suggestedReply = document.getElementById('suggestedReply');
+const internalNote = document.getElementById('internalNote');
 const tracePanel = document.getElementById('tracePanel');
 const messageInput = document.getElementById('messageInput');
 const humanReplyInput = document.getElementById('humanReplyInput');
@@ -130,6 +131,7 @@ function renderInspector(conversation) {
   `).join('');
 
   suggestedReply.textContent = conversation.ai.suggestedReply;
+  internalNote.textContent = conversation.ai.internalNote || '内部提示：先补齐需求范围、交付内容、截止时间和现有材料。';
   const traceView = {
     ...conversation.ai.trace,
     intents: conversation.ai.trace.intentLabels || conversation.ai.trace.intents,

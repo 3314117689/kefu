@@ -6,6 +6,21 @@ const { runRiskControl } = require('./agents/risk-control');
 const { runHandoff } = require('./agents/handoff');
 const { runRewriter } = require('./agents/rewriter');
 
+const INTENT_LABELS = {
+  design_support: '设计支持',
+  coding_support: '编程支持',
+  academic_support: '学术支持',
+  revision_request: '修改需求',
+  material_check: '材料评估',
+  pricing: '报价咨询',
+  deadline: '工期咨询',
+  general_inquiry: '通用咨询',
+};
+
+function formatIntentLabel(intent) {
+  return INTENT_LABELS[intent] || intent;
+}
+
 function selectDomainAgent(intent) {
   switch (intent) {
     case 'academic_support':
@@ -37,7 +52,7 @@ function handleMessage({ conversation, message }) {
   let finalReply = domainResult.reply;
 
   if (route.isMixed) {
-    finalReply = `我先看了一下，这条需求里同时有 ${route.intents.join('、')}。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。`;
+    finalReply = `我先看了一下，这条需求里同时有 ${route.intents.map(formatIntentLabel).join('、')}。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。`;
   }
 
   if (risk.isHighRisk) {
@@ -77,6 +92,8 @@ function handleMessage({ conversation, message }) {
       rewritten,
     },
     reply: rewritten.reply,
+    replyDraft: rewritten.customerReply,
+    internalNote: rewritten.internalNote,
   };
 }
 

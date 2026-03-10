@@ -6,7 +6,15 @@ function compactText(text) {
   return String(text || '').replace(/\s+/g, ' ').trim();
 }
 
+function splitSentences(text) {
+  return compactText(text)
+    .split(/[。！？!?]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 module.exports = {
   formatReply,
   compactText,
+  splitSentences,
 };

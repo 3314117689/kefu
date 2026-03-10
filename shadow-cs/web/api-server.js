@@ -149,7 +149,9 @@ async function handleApi(req, res) {
         route: result.trace.domainResult.agent,
         risk: result.trace.risk.riskLevel === 'high' ? '高' : result.trace.risk.riskLevel === 'medium' ? '中' : result.trace.risk.riskLevel === 'low' ? '低' : '无',
         handoff: result.trace.handoff.handoff ? '是' : '否',
-        suggestedReply: result.reply,
+        suggestedReply: result.replyDraft || result.reply,
+        rawSuggestedReply: result.reply,
+        internalNote: result.internalNote || '',
         handoffReason,
         trace: {
           route: [
