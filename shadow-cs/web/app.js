@@ -189,12 +189,17 @@ function renderChatHeader(conversation) {
 }
 
 function renderMessages(conversation) {
-  messageList.innerHTML = conversation.messages.map((msg) => {
+  messageList.innerHTML = conversation.messages.map((msg, index, all) => {
     const displayText = msg.sender === 'ai' ? beautifyMessageText(msg.text) : msg.text;
+    const prev = all[index - 1];
+    const isRepeatedAi = msg.sender === 'ai'
+      && prev?.sender === 'ai'
+      && beautifyMessageText(prev.text) === displayText;
+
     return `
-      <div class="message-row ${msg.sender}">
-        <div class="message-bubble">
-          <div>${displayText}</div>
+      <div class="message-row ${msg.sender} ${isRepeatedAi ? 'is-duplicate' : ''}">
+        <div class="message-bubble ${isRepeatedAi ? 'duplicate-bubble' : ''}">
+          <div>${isRepeatedAi ? '重复建议已折叠' : displayText}</div>
           <div class="message-meta">${msg.sender === 'customer' ? '客户' : msg.sender === 'ai' ? 'AI' : msg.sender === 'system' ? '系统' : '人工'} · ${msg.time}</div>
         </div>
       </div>

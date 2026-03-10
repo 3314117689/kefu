@@ -60,6 +60,7 @@ body { margin: 0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", san
 .message-row.ai .message-bubble { background: #dbeafe; color: #1e3a8a; }
 .message-row.human .message-bubble { background: #dcfce7; color: #166534; }
 .message-row.system .message-bubble { background: #f8fafc; color: #475569; border: 1px dashed var(--border); box-shadow: none; }
+.message-row.is-duplicate .duplicate-bubble { background: #eff6ff; color: #64748b; border: 1px dashed #bfdbfe; box-shadow: none; opacity: 0.9; }
 .message-meta { margin-top: 6px; font-size: 11px; color: var(--muted); }
 .chat-input-bar { padding: 16px; border-top: 1px solid var(--border); background: #fff; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .input-section { display: flex; flex-direction: column; }
