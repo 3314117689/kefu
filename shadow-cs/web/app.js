@@ -31,6 +31,20 @@ function getActiveConversation() {
   return state.conversations.find((item) => item.id === state.activeConversationId) || state.conversations[0];
 }
 
+function getStatusTone(item) {
+  if (item.waitingHuman) return 'warning';
+  if (item.risk) return 'danger';
+  if (item.ai?.trace?.mixed) return 'mixed';
+  return 'normal';
+}
+
+function getStatusLabel(item) {
+  if (item.waitingHuman) return '待人工';
+  if (item.risk) return '风险';
+  if (item.ai?.trace?.mixed) return '混合需求';
+  return '跟进中';
+}
+
 function renderConversationList() {
   const keyword = searchInput.value.trim();
   const filtered = state.conversations.filter((item) => {
@@ -40,8 +54,15 @@ function renderConversationList() {
       .includes(keyword);
   });
 
-  conversationList.innerHTML = filtered.map((item) => {
+  const ranked = filtered.sort((a, b) => {
+    const score = (item) => (item.waitingHuman ? 30 : 0) + (item.risk ? 20 : 0) + (item.ai?.trace?.mixed ? 10 : 0);
+    return score(b) - score(a);
+  });
+
+  conversationList.innerHTML = ranked.map((item) => {
     const lastMsg = item.messages[item.messages.length - 1]?.text || '暂无消息';
+    const statusTone = getStatusTone(item);
+    const statusLabel = getStatusLabel(item);
     return `
       <div class="conversation-item ${item.id === state.activeConversationId ? 'active' : ''}" data-id="${item.id}">
         <div class="conversation-top">
@@ -49,8 +70,9 @@ function renderConversationList() {
           <div class="conversation-meta">${item.channel}</div>
         </div>
         <div class="conversation-preview">${lastMsg}</div>
+        <div class="summary-line">${item.summary || '暂无摘要'}</div>
         <div class="conversation-bottom">
-          <div class="conversation-meta">${item.status}${item.ai?.handoffReason ? ` · ${item.ai.handoffReason}` : ''}</div>
+          <div class="conversation-meta"><span class="status-pill ${statusTone}">${statusLabel}</span>${item.ai?.handoffReason ? ` · ${item.ai.handoffReason}` : ''}</div>
           <div class="conversation-meta">${item.messages[item.messages.length - 1]?.time || '--:--'}</div>
         </div>
         <div class="badges">

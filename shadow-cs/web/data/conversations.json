@@ -4,10 +4,10 @@
       "id": "conv_1",
       "name": "张同学",
       "channel": "企业微信",
-      "status": "跟进中",
+      "status": "人工已回复",
       "waitingHuman": false,
       "risk": false,
-      "summary": "最近意图：coding_support",
+      "summary": "人工已介入处理",
       "ai": {
         "intent": "coding_support",
         "intents": [
@@ -32,7 +32,8 @@
           "intents": [
             "coding_support"
           ]
-        }
+        },
+        "handoffReason": "人工已完成本轮处理"
       },
       "messages": [
         {
@@ -44,16 +45,6 @@
           "sender": "ai",
           "text": "先把专业、题目方向、截止时间，以及图和程序分别需要到什么程度发我，我先帮你拆一下。",
           "time": "17:43"
-        },
-        {
-          "sender": "human",
-          "text": "????????????????????????????????,???????",
-          "time": "21:09"
-        },
-        {
-          "sender": "customer",
-          "text": "????????,??????Python??,?????????????",
-          "time": "23:46"
         },
         {
           "sender": "ai",
@@ -106,24 +97,51 @@
       "status": "跟进中",
       "waitingHuman": false,
       "risk": false,
-      "summary": "最近意图：general_inquiry",
+      "summary": "混合需求：设计支持 / 学术支持 / 修改需求 / 工期咨询",
       "ai": {
-        "intent": "general_inquiry",
-        "route": "general-agent",
-        "risk": "低",
+        "intent": "design_support",
+        "intentLabel": "设计支持",
+        "intents": [
+          "design_support",
+          "academic_support",
+          "revision_request",
+          "deadline"
+        ],
+        "intentLabels": [
+          "设计支持",
+          "学术支持",
+          "修改需求",
+          "工期咨询"
+        ],
+        "route": "design-support-agent",
+        "risk": "无",
         "handoff": "否",
-        "suggestedReply": "你先把具体需求发我，我先帮你判断属于哪一类，再往下拆。",
+        "suggestedReply": "我先看了一下，这条需求里同时有 design_support、academic_support、revision_request、deadline。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。",
+        "handoffReason": "可由系统继续处理",
         "trace": {
           "route": [
             "intent-router-agent",
             "risk-control-agent",
-            "general-agent",
+            "design-support-agent",
             "handoff-agent",
             "rewriter-agent"
           ],
-          "confidence": 0.6,
+          "confidence": 0.78,
           "notes": "可由系统继续处理",
-          "riskHits": []
+          "riskHits": [],
+          "mixed": true,
+          "intents": [
+            "design_support",
+            "academic_support",
+            "revision_request",
+            "deadline"
+          ],
+          "intentLabels": [
+            "设计支持",
+            "学术支持",
+            "修改需求",
+            "工期咨询"
+          ]
         }
       },
       "messages": [
@@ -133,14 +151,44 @@
           "time": "14:21"
         },
         {
-          "sender": "customer",
-          "text": "???????,????????,???????????????",
+          "sender": "ai",
+          "text": "你先把具体需求发我，我先帮你判断属于哪一类，再往下拆。",
           "time": "23:45"
         },
         {
           "sender": "ai",
           "text": "你先把具体需求发我，我先帮你判断属于哪一类，再往下拆。",
-          "time": "23:45"
+          "time": "07:44"
+        },
+        {
+          "sender": "customer",
+          "text": "老师刚反馈答辩展示图还得改一下，明天下午前要，顺便给我报个价。",
+          "time": "09:28"
+        },
+        {
+          "sender": "ai",
+          "text": "我先看了一下，这条需求里同时有 design_support、academic_support。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。",
+          "time": "09:28"
+        },
+        {
+          "sender": "customer",
+          "text": "老师刚反馈答辩展示图还得改一下，明天下午前要，顺便给我报个价。",
+          "time": "09:28"
+        },
+        {
+          "sender": "ai",
+          "text": "我先看了一下，这条需求里同时有 design_support、academic_support。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。",
+          "time": "09:28"
+        },
+        {
+          "sender": "customer",
+          "text": "老师刚反馈答辩展示图还得改一下，明天下午前要，顺便给我报个价。",
+          "time": "09:28"
+        },
+        {
+          "sender": "ai",
+          "text": "我先看了一下，这条需求里同时有 design_support、academic_support、revision_request、deadline。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。",
+          "time": "09:28"
         }
       ]
     }

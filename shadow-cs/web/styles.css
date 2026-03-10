@@ -22,7 +22,8 @@ body { margin: 0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", san
 .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 .status-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--success); }
 .search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: #f8fafc; }
-.section-title { font-size: 13px; color: var(--muted); margin: 14px 0 10px; }
+.section-title { font-size: 13px; color: var(--muted); margin: 14px 0 4px; }
+.section-tip { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
 .conversation-list { overflow: auto; display: flex; flex-direction: column; gap: 10px; }
 .conversation-item { border: 1px solid var(--border); border-radius: 16px; padding: 12px; cursor: pointer; transition: 0.2s ease; background: #fff; }
 .conversation-item:hover { transform: translateY(-1px); }
@@ -30,10 +31,15 @@ body { margin: 0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", san
 .conversation-top, .conversation-bottom { display: flex; justify-content: space-between; gap: 8px; }
 .conversation-name { font-weight: 600; }
 .conversation-preview, .conversation-meta { color: var(--muted); font-size: 12px; }
+.summary-line { margin-top: 6px; font-size: 12px; color: #334155; line-height: 1.5; }
 .badges { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
 .badge.warning { background: #fff7ed; color: #c2410c; }
 .badge.danger { background: #fef2f2; color: var(--danger); }
+.status-pill { display: inline-flex; align-items: center; padding: 2px 8px; margin-right: 6px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #eff6ff; color: #1d4ed8; }
+.status-pill.warning { background: #fff7ed; color: #c2410c; }
+.status-pill.danger { background: #fef2f2; color: #dc2626; }
+.status-pill.mixed { background: #f5f3ff; color: #6d28d9; }
 .chat-panel { display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
 .chat-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
 .chat-header h2 { margin: 0; font-size: 18px; }

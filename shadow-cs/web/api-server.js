@@ -45,6 +45,36 @@ function buildSummary(result) {
   return `最近意图：${labels.join(' / ')}`;
 }
 
+function normalizeConversation(conversation) {
+  if (!conversation.ai) return conversation;
+
+  const intents = conversation.ai.intents || (conversation.ai.intent ? [conversation.ai.intent] : []);
+  const intent = conversation.ai.intent || intents[0] || 'general_inquiry';
+  const intentLabels = formatIntentLabels(intents.length ? intents : [intent]);
+
+  conversation.ai.intent = intent;
+  conversation.ai.intentLabel = formatIntentLabel(intent);
+  conversation.ai.intents = intents.length ? intents : [intent];
+  conversation.ai.intentLabels = intentLabels;
+
+  if (conversation.ai.trace) {
+    conversation.ai.trace.intents = conversation.ai.trace.intents || conversation.ai.intents;
+    conversation.ai.trace.intentLabels = formatIntentLabels(conversation.ai.trace.intents || []);
+  }
+
+  if ((conversation.summary || '').includes('recent intent:') || (conversation.summary || '').includes('最近意图：')) {
+    conversation.summary = conversation.ai.trace?.mixed
+      ? `混合需求：${intentLabels.join(' / ')}`
+      : `最近意图：${intentLabels.join(' / ')}`;
+  } else if (!conversation.summary && intentLabels.length) {
+    conversation.summary = conversation.ai.trace?.mixed
+      ? `混合需求：${intentLabels.join(' / ')}`
+      : `最近意图：${intentLabels.join(' / ')}`;
+  }
+
+  return conversation;
+}
+
 function nowTime() {
   const d = new Date();
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -77,6 +107,7 @@ function persist() {
 async function handleApi(req, res) {
   if (req.method === 'GET' && req.url === '/api/conversations') {
     store = loadStore();
+    store.conversations = store.conversations.map(normalizeConversation);
     return sendJson(res, 200, { conversations: store.conversations });
   }
 
@@ -137,6 +168,7 @@ async function handleApi(req, res) {
         }
       };
 
+      normalizeConversation(conversation);
       persist();
       return sendJson(res, 200, { conversation });
     } catch (err) {
@@ -156,6 +188,7 @@ async function handleApi(req, res) {
       conversation.ai.handoff = '是';
       conversation.ai.handoffReason = reason;
       conversation.messages.push({ sender: 'system', text: `系统：已转人工接管（${reason}）`, time: nowTime() });
+      normalizeConversation(conversation);
       persist();
       return sendJson(res, 200, { conversation });
     } catch (err) {
@@ -178,6 +211,7 @@ async function handleApi(req, res) {
       conversation.summary = '人工已介入处理';
       conversation.ai.handoff = '否';
       conversation.ai.handoffReason = '人工已完成本轮处理';
+      normalizeConversation(conversation);
       persist();
       return sendJson(res, 200, { conversation });
     } catch (err) {
