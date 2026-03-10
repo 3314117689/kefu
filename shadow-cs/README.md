@@ -58,5 +58,5 @@ node .\shadow-cs\src\index.js
 
 - 增加真实知识库查询接口
 - 增加数据库存储
-- 增加 Web API
 - 增加外部渠道 adapter
+- 做更多浏览器层真实交互回归

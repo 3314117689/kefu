@@ -65,7 +65,13 @@ function handleMessage({ conversation, message }) {
     finalReply += ' 这条我建议进入人工复核。';
   }
 
-  const rewritten = runRewriter(finalReply);
+  const rewritten = runRewriter(finalReply, {
+    intentType: route.intent,
+    needsHumanReview: handoff.handoff,
+    isHighRisk: risk.isHighRisk,
+    riskLevel: risk.riskLevel,
+    isMixed: route.isMixed,
+  });
 
   return {
     conversation: {
