@@ -46,8 +46,14 @@ body { margin: 0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", san
 .status-pill.warning { background: #fff7ed; color: #c2410c; }
 .status-pill.danger { background: #fef2f2; color: #dc2626; }
 .status-pill.mixed { background: #f5f3ff; color: #6d28d9; }
-.chat-panel { display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+.chat-panel { display: grid; grid-template-rows: auto auto 1fr auto; overflow: hidden; }
 .chat-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.chat-overview-bar { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--border); background: #fff; }
+.overview-pill { display: inline-flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 12px; }
+.overview-pill.warning { background: #fff7ed; color: #c2410c; }
+.overview-pill.danger { background: #fef2f2; color: #b91c1c; }
+.overview-label { opacity: 0.75; }
+.overview-value { font-weight: 700; }
 .chat-header h2 { margin: 0; font-size: 18px; }
 .chat-header p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .message-list { padding: 20px; overflow: auto; display: flex; flex-direction: column; gap: 14px; background: linear-gradient(180deg, #f8fbff 0%, #f5f7fb 100%); }

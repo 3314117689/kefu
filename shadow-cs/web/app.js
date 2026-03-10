@@ -5,6 +5,7 @@ const state = {
 
 const conversationList = document.getElementById('conversationList');
 const chatHeader = document.getElementById('chatHeader');
+const chatOverviewBar = document.getElementById('chatOverviewBar');
 const messageList = document.getElementById('messageList');
 const aiSummary = document.getElementById('aiSummary');
 const checklistPanel = document.getElementById('checklistPanel');
@@ -188,6 +189,23 @@ function renderChatHeader(conversation) {
   `;
 }
 
+function renderChatOverview(conversation) {
+  const ai = conversation.ai || {};
+  const items = [
+    { label: '状态', value: conversation.status || '跟进中', tone: conversation.waitingHuman ? 'warning' : conversation.risk ? 'danger' : '' },
+    { label: '主意图', value: ai.intentLabel || ai.intent || '通用咨询', tone: '' },
+    { label: '风险', value: ai.risk || '无', tone: conversation.risk ? 'danger' : '' },
+    { label: '待人工', value: conversation.waitingHuman ? '是' : '否', tone: conversation.waitingHuman ? 'warning' : '' },
+  ];
+
+  chatOverviewBar.innerHTML = items.map((item) => `
+    <div class="overview-pill ${item.tone}">
+      <span class="overview-label">${item.label}</span>
+      <span class="overview-value">${item.value}</span>
+    </div>
+  `).join('');
+}
+
 function getStageLabel(msg, prev) {
   if (msg.sender === 'system') return '状态变更';
   if (msg.sender === 'human' && prev?.sender !== 'human') return '人工介入';
@@ -314,6 +332,7 @@ function render() {
   state.activeConversationId = active.id;
   renderConversationList();
   renderChatHeader(active);
+  renderChatOverview(active);
   renderMessages(active);
   renderInspector(active);
 }
