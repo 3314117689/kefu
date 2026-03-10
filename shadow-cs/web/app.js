@@ -16,6 +16,7 @@ const recommendedActions = document.getElementById('recommendedActions');
 const tracePanel = document.getElementById('tracePanel');
 const messageInput = document.getElementById('messageInput');
 const humanReplyInput = document.getElementById('humanReplyInput');
+const humanDraftHint = document.getElementById('humanDraftHint');
 const simulateBtn = document.getElementById('simulateBtn');
 const takeoverBtn = document.getElementById('takeoverBtn');
 const sendHumanReplyBtn = document.getElementById('sendHumanReplyBtn');
@@ -348,6 +349,25 @@ function renderInspector(conversation) {
   tracePanel.textContent = JSON.stringify(traceView, null, 2);
 }
 
+function updateDraftHint() {
+  const text = humanReplyInput.value.trim();
+  if (!text) {
+    humanDraftHint.textContent = '当前无草稿';
+    humanDraftHint.className = 'draft-hint';
+    return;
+  }
+
+  const blocks = text.split(/\n\s*\n/).filter(Boolean);
+  if (blocks.length >= 2) {
+    humanDraftHint.textContent = '当前会话草稿已保存 · 已追加建议内容';
+    humanDraftHint.className = 'draft-hint appended';
+    return;
+  }
+
+  humanDraftHint.textContent = '当前会话草稿已保存';
+  humanDraftHint.className = 'draft-hint saved';
+}
+
 function render() {
   if (!state.conversations.length) return;
   const active = getActiveConversation();
@@ -358,6 +378,7 @@ function render() {
   renderMessages(active);
   renderInspector(active);
   humanReplyInput.value = state.humanDrafts[active.id] || humanReplyInput.value || '';
+  updateDraftHint();
 }
 
 async function loadConversations() {
@@ -419,6 +440,7 @@ humanReplyInput.addEventListener('input', () => {
   const active = getActiveConversation();
   if (!active) return;
   state.humanDrafts[active.id] = humanReplyInput.value;
+  updateDraftHint();
 });
 
 useReplyBtn.addEventListener('click', () => {
