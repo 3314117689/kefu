@@ -51,6 +51,9 @@ body { margin: 0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", san
 .chat-header h2 { margin: 0; font-size: 18px; }
 .chat-header p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .message-list { padding: 20px; overflow: auto; display: flex; flex-direction: column; gap: 14px; background: linear-gradient(180deg, #f8fbff 0%, #f5f7fb 100%); }
+.stage-divider { display: flex; align-items: center; gap: 10px; color: #94a3b8; font-size: 11px; margin: 4px 0 -4px; }
+.stage-divider::before, .stage-divider::after { content: ''; height: 1px; flex: 1; background: #dbeafe; }
+.stage-divider span { white-space: nowrap; }
 .message-row { display: flex; }
 .message-row.customer { justify-content: flex-start; }
 .message-row.ai, .message-row.human { justify-content: flex-end; }

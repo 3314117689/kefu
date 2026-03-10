@@ -188,6 +188,13 @@ function renderChatHeader(conversation) {
   `;
 }
 
+function getStageLabel(msg, prev) {
+  if (msg.sender === 'system') return '状态变更';
+  if (msg.sender === 'human' && prev?.sender !== 'human') return '人工介入';
+  if (msg.sender === 'ai' && prev?.sender === 'customer') return 'AI 建议';
+  return '';
+}
+
 function renderMessages(conversation) {
   messageList.innerHTML = conversation.messages.map((msg, index, all) => {
     const displayText = msg.sender === 'ai' ? beautifyMessageText(msg.text) : msg.text;
@@ -195,8 +202,10 @@ function renderMessages(conversation) {
     const isRepeatedAi = msg.sender === 'ai'
       && prev?.sender === 'ai'
       && beautifyMessageText(prev.text) === displayText;
+    const stageLabel = getStageLabel(msg, prev);
 
     return `
+      ${stageLabel ? `<div class="stage-divider"><span>${stageLabel}</span></div>` : ''}
       <div class="message-row ${msg.sender} ${isRepeatedAi ? 'is-duplicate' : ''}">
         <div class="message-bubble ${isRepeatedAi ? 'duplicate-bubble' : ''}">
           <div>${isRepeatedAi ? '重复建议已折叠' : displayText}</div>
