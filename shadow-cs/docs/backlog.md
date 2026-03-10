@@ -32,3 +32,8 @@
 - [ ] 报价规则
 - [ ] 运营看板
 - [ ] 多 agent 会诊模式（仅复杂 case）
+
+## Engineering Discipline
+
+- [x] 为当前阶段建立 `docs/branch-notes/` 分支笔记机制
+- [ ] 后续每一轮分支 / 主线阶段都补对应笔记

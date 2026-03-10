@@ -1,6 +1,69 @@
 {
   "conversations": [
     {
+      "id": "conv_1773161803434",
+      "name": "?????",
+      "channel": "??",
+      "status": "跟进中",
+      "waitingHuman": false,
+      "risk": false,
+      "summary": "最近意图：设计支持",
+      "ai": {
+        "intent": "design_support",
+        "intentLabel": "设计支持",
+        "intents": [
+          "design_support"
+        ],
+        "intentLabels": [
+          "设计支持"
+        ],
+        "route": "design-support-agent",
+        "risk": "无",
+        "handoff": "否",
+        "suggestedReply": "设计这块我先帮你过一下，设计这块先接。你把用途、风格要求、尺寸规格、截止时间发我，我先帮你拆需求。",
+        "rawSuggestedReply": "设计这块我先帮你过一下，设计这块先接。你把用途、风格要求、尺寸规格、截止时间发我，我先帮你拆需求。",
+        "internalNote": "内部提示：确认具体交付内容、确认最晚截止时间、确认当前完成进度、确认现有材料是否齐全。",
+        "checklist": [
+          "确认具体交付内容",
+          "确认最晚截止时间",
+          "确认当前完成进度",
+          "确认现有材料是否齐全"
+        ],
+        "handoffReason": "可由系统继续处理",
+        "trace": {
+          "route": [
+            "intent-router-agent",
+            "risk-control-agent",
+            "design-support-agent",
+            "handoff-agent",
+            "rewriter-agent"
+          ],
+          "confidence": 0.84,
+          "notes": "可由系统继续处理",
+          "riskHits": [],
+          "mixed": false,
+          "intents": [
+            "design_support"
+          ],
+          "intentLabels": [
+            "设计支持"
+          ]
+        }
+      },
+      "messages": [
+        {
+          "sender": "customer",
+          "text": "??,???????PPT????,??????????",
+          "time": "00:56"
+        },
+        {
+          "sender": "ai",
+          "text": "设计这块我先帮你过一下，设计这块先接。你把用途、风格要求、尺寸规格、截止时间发我，我先帮你拆需求。",
+          "time": "00:56"
+        }
+      ]
+    },
+    {
       "id": "conv_1",
       "name": "张同学",
       "channel": "企业微信",
@@ -97,26 +160,33 @@
       "status": "跟进中",
       "waitingHuman": false,
       "risk": false,
-      "summary": "混合需求：设计支持 / 学术支持 / 修改需求 / 工期咨询",
+      "summary": "混合需求：设计支持 / 学术支持 / 材料评估",
       "ai": {
         "intent": "design_support",
         "intentLabel": "设计支持",
         "intents": [
           "design_support",
           "academic_support",
-          "revision_request",
-          "deadline"
+          "material_check"
         ],
         "intentLabels": [
           "设计支持",
           "学术支持",
-          "修改需求",
-          "工期咨询"
+          "材料评估"
         ],
         "route": "design-support-agent",
         "risk": "无",
         "handoff": "否",
-        "suggestedReply": "我先看了一下，这条需求里同时有 design_support、academic_support、revision_request、deadline。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。",
+        "suggestedReply": "我先看了一下，这条需求里同时有 设计支持、学术支持、材料评估。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。",
+        "rawSuggestedReply": "我先看了一下，这条需求里同时有 设计支持、学术支持、材料评估。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。",
+        "internalNote": "内部提示：确认具体交付内容、确认最晚截止时间、确认当前完成进度、确认是否已有材料 / 原稿 / 附件、确认现有材料是否齐全。",
+        "checklist": [
+          "确认具体交付内容",
+          "确认最晚截止时间",
+          "确认当前完成进度",
+          "确认是否已有材料 / 原稿 / 附件",
+          "确认现有材料是否齐全"
+        ],
         "handoffReason": "可由系统继续处理",
         "trace": {
           "route": [
@@ -133,14 +203,12 @@
           "intents": [
             "design_support",
             "academic_support",
-            "revision_request",
-            "deadline"
+            "material_check"
           ],
           "intentLabels": [
             "设计支持",
             "学术支持",
-            "修改需求",
-            "工期咨询"
+            "材料评估"
           ]
         }
       },
@@ -189,6 +257,36 @@
           "sender": "ai",
           "text": "我先看了一下，这条需求里同时有 design_support、academic_support、revision_request、deadline。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。",
           "time": "09:28"
+        },
+        {
+          "sender": "customer",
+          "text": "这边答辩展示图老师又让我改一下，明天中午前要，你顺便报个价。",
+          "time": "10:14"
+        },
+        {
+          "sender": "ai",
+          "text": "我先看了一下，这条需求里同时有 design_support、academic_support、revision_request、deadline。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。",
+          "time": "10:14"
+        },
+        {
+          "sender": "customer",
+          "text": "这边答辩展示图老师又让我改一下，明天中午前要，你顺便报个价。",
+          "time": "10:15"
+        },
+        {
+          "sender": "ai",
+          "text": "我先看了一下，这条需求里同时有 设计支持、学术支持、修改需求、工期咨询。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。",
+          "time": "10:15"
+        },
+        {
+          "sender": "customer",
+          "text": "这个答辩展示图还得改，明晚前要，你先看看我现有材料够不够。",
+          "time": "10:27"
+        },
+        {
+          "sender": "ai",
+          "text": "我先看了一下，这条需求里同时有 设计支持、学术支持、材料评估。你先把专业方向、交付内容、截止时间和现有材料一起发我，我帮你按块拆开，再给你判断怎么推进。",
+          "time": "10:27"
         }
       ]
     }
