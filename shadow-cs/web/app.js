@@ -2,6 +2,7 @@ const state = {
   activeConversationId: null,
   conversations: [],
   humanDrafts: {},
+  draftSources: {},
 };
 
 const conversationList = document.getElementById('conversationList');
@@ -17,6 +18,7 @@ const tracePanel = document.getElementById('tracePanel');
 const messageInput = document.getElementById('messageInput');
 const humanReplyInput = document.getElementById('humanReplyInput');
 const humanDraftHint = document.getElementById('humanDraftHint');
+const draftSourceHint = document.getElementById('draftSourceHint');
 const simulateBtn = document.getElementById('simulateBtn');
 const takeoverBtn = document.getElementById('takeoverBtn');
 const sendHumanReplyBtn = document.getElementById('sendHumanReplyBtn');
@@ -332,13 +334,16 @@ function renderInspector(conversation) {
   recommendedActions.innerHTML = actions.map((action, index) => `<button class="btn quick-action-btn ${actionTone}" data-index="${index}">${action.label}</button>`).join('');
   document.querySelectorAll('.quick-action-btn').forEach((btn) => {
     btn.addEventListener('click', (event) => {
-      const nextText = actions[Number(btn.dataset.index)].text;
+      const action = actions[Number(btn.dataset.index)];
+      const nextText = action.text;
       const existing = humanReplyInput.value.trim();
-      humanReplyInput.value = event.altKey || !existing ? nextText : `${existing}\n\n${nextText}`;
+      const replaceMode = event.altKey || !existing;
+      humanReplyInput.value = replaceMode ? nextText : `${existing}\n\n${nextText}`;
 
       const active = getActiveConversation();
       if (active) {
         state.humanDrafts[active.id] = humanReplyInput.value;
+        state.draftSources[active.id] = `${action.label}（${replaceMode ? '覆盖' : '追加'}）`;
       }
 
       updateDraftHint();
@@ -357,11 +362,18 @@ function getDraftBlocks() {
   return humanReplyInput.value.trim().split(/\n\s*\n/).filter(Boolean);
 }
 
+function setDraftSource(label) {
+  const active = getActiveConversation();
+  if (!active) return;
+  state.draftSources[active.id] = label;
+}
+
 function updateDraftHint() {
   const text = humanReplyInput.value.trim();
   if (!text) {
     humanDraftHint.textContent = '当前无草稿';
     humanDraftHint.className = 'draft-hint';
+    draftSourceHint.textContent = '最近修改：无';
     return;
   }
 
@@ -369,11 +381,13 @@ function updateDraftHint() {
   if (blocks.length >= 2) {
     humanDraftHint.textContent = '当前会话草稿已保存 · 已追加建议内容';
     humanDraftHint.className = 'draft-hint appended';
+    draftSourceHint.textContent = `最近修改：${state.draftSources[state.activeConversationId] || '手动输入'}`;
     return;
   }
 
   humanDraftHint.textContent = '当前会话草稿已保存';
   humanDraftHint.className = 'draft-hint saved';
+  draftSourceHint.textContent = `最近修改：${state.draftSources[state.activeConversationId] || '手动输入'}`;
 }
 
 function render() {
@@ -455,6 +469,7 @@ humanReplyInput.addEventListener('input', () => {
   const active = getActiveConversation();
   if (!active) return;
   state.humanDrafts[active.id] = humanReplyInput.value;
+  state.draftSources[active.id] = '手动输入';
   updateDraftHint();
   clearSuggestedBtn.disabled = getDraftBlocks().length < 2;
 });
@@ -467,6 +482,7 @@ clearSuggestedBtn.addEventListener('click', () => {
   const active = getActiveConversation();
   if (active) {
     state.humanDrafts[active.id] = humanReplyInput.value;
+    state.draftSources[active.id] = '清空追加建议';
   }
   updateDraftHint();
   clearSuggestedBtn.disabled = true;
@@ -480,6 +496,7 @@ replaceReplyBtn.addEventListener('click', () => {
   const active = getActiveConversation();
   if (active) {
     state.humanDrafts[active.id] = humanReplyInput.value;
+    state.draftSources[active.id] = '建议回复（覆盖）';
   }
 
   updateDraftHint();
@@ -495,6 +512,7 @@ useReplyBtn.addEventListener('click', () => {
   const active = getActiveConversation();
   if (active) {
     state.humanDrafts[active.id] = humanReplyInput.value;
+    state.draftSources[active.id] = '建议回复（追加）';
   }
 
   updateDraftHint();
