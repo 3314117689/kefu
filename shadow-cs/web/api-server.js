@@ -4,6 +4,7 @@ const path = require('path');
 const { createConversation, createMessage } = require('../src/models');
 const { handleMessage } = require('../src/orchestrator');
 const { loadStore, saveStore, dataFile } = require('./data-store');
+const { enrichConversationWithKnowledge } = require('./knowledge-base');
 
 const root = __dirname;
 const mime = {
@@ -88,6 +89,7 @@ function normalizeConversation(conversation) {
       : `最近意图：${intentLabels.join(' / ')}`;
   }
 
+  enrichConversationWithKnowledge(conversation);
   return conversation;
 }
 
@@ -103,10 +105,11 @@ function sendJson(res, code, data) {
 
 function parseBody(req) {
   return new Promise((resolve, reject) => {
-    let body = '';
-    req.on('data', (chunk) => (body += chunk));
+    const chunks = [];
+    req.on('data', (chunk) => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
     req.on('end', () => {
       try {
+        const body = Buffer.concat(chunks).toString('utf8');
         resolve(body ? JSON.parse(body) : {});
       } catch (err) {
         reject(err);
@@ -162,7 +165,6 @@ async function handleApi(req, res) {
 
       const domainMessage = createMessage({ conversationId: conversation.id, senderType: 'customer', rawContent: rawText, messageType: 'text' });
       const result = handleMessage({ conversation: domainConversation, message: domainMessage });
-
       const aiTime = nowTime();
       conversation.messages.push({ sender: 'ai', text: result.reply, time: aiTime });
       conversation.status = result.conversation.status === 'pending_human' ? '待人工' : '跟进中';

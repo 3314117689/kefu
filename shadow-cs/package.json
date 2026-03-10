@@ -6,7 +6,9 @@
   "main": "src/index.js",
   "scripts": {
     "start:web": "node ./web/api-server.js",
-    "test:store": "node ./tmp-store-check.js"
+    "test:store": "node ./tmp-store-check.js",
+    "generate:knowledge": "node ./scripts/generate-knowledge-index.js",
+    "validate:knowledge": "node ./scripts/validate-knowledge-index.js"
   },
   "dependencies": {
     "sql.js": "^1.13.0"

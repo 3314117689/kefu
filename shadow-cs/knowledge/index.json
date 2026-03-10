@@ -1,0 +1,934 @@
+{
+  "version": 2,
+  "generatedFor": "shadow-cs knowledge base",
+  "generatedAt": "2026-03-10T21:53:30.113Z",
+  "entries": [
+    {
+      "id": "case-defense",
+      "type": "case",
+      "path": "cases/defense-cases.md",
+      "title": "defense-cases",
+      "tags": [
+        "案例",
+        "答辩"
+      ],
+      "appliesTo": [
+        "design_support",
+        "academic_support"
+      ],
+      "priority": 6,
+      "sections": [
+        "案例 1",
+        "用户原话",
+        "实际意图",
+        "风险等级",
+        "正确处理思路",
+        "推荐回复",
+        "为什么这么回",
+        "案例 2",
+        "用户原话",
+        "实际意图",
+        "风险等级",
+        "正确处理思路",
+        "推荐回复",
+        "为什么这么回"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/literature-review-cases.md",
+        "cases/mixed-intent-cases.md",
+        "cases/revision-cases.md",
+        "cases/urgent-deadline-cases.md"
+      ]
+    },
+    {
+      "id": "case-literature-review",
+      "type": "case",
+      "path": "cases/literature-review-cases.md",
+      "title": "literature-review-cases",
+      "tags": [
+        "案例",
+        "文献综述"
+      ],
+      "appliesTo": [
+        "academic_support"
+      ],
+      "priority": 7,
+      "sections": [
+        "案例 1",
+        "用户原话",
+        "实际意图",
+        "风险等级",
+        "正确处理思路",
+        "推荐回复",
+        "为什么这么回",
+        "案例 2",
+        "用户原话",
+        "实际意图",
+        "风险等级",
+        "正确处理思路",
+        "推荐回复",
+        "为什么这么回"
+      ],
+      "statusHints": [
+        "待客户补材料"
+      ],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/defense-cases.md",
+        "cases/mixed-intent-cases.md",
+        "cases/revision-cases.md",
+        "cases/urgent-deadline-cases.md"
+      ]
+    },
+    {
+      "id": "case-mixed-intent",
+      "type": "case",
+      "path": "cases/mixed-intent-cases.md",
+      "title": "mixed-intent-cases",
+      "tags": [
+        "案例",
+        "混合需求"
+      ],
+      "appliesTo": [
+        "all"
+      ],
+      "priority": 8,
+      "sections": [
+        "案例 1",
+        "用户原话",
+        "实际意图",
+        "风险等级",
+        "正确处理思路",
+        "推荐回复",
+        "为什么这么回",
+        "案例 2",
+        "用户原话",
+        "实际意图",
+        "风险等级",
+        "正确处理思路",
+        "推荐回复",
+        "为什么这么回"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/defense-cases.md",
+        "cases/literature-review-cases.md",
+        "cases/revision-cases.md",
+        "cases/urgent-deadline-cases.md"
+      ]
+    },
+    {
+      "id": "case-revision",
+      "type": "case",
+      "path": "cases/revision-cases.md",
+      "title": "revision-cases",
+      "tags": [
+        "案例",
+        "返修"
+      ],
+      "appliesTo": [
+        "revision_request"
+      ],
+      "priority": 7,
+      "sections": [
+        "案例 1",
+        "用户原话",
+        "实际意图",
+        "风险等级",
+        "正确处理思路",
+        "推荐回复",
+        "为什么这么回",
+        "案例 2",
+        "用户原话",
+        "实际意图",
+        "风险等级",
+        "正确处理思路",
+        "推荐回复",
+        "为什么这么回"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/defense-cases.md",
+        "cases/literature-review-cases.md",
+        "cases/mixed-intent-cases.md",
+        "cases/urgent-deadline-cases.md"
+      ]
+    },
+    {
+      "id": "case-urgent-deadline",
+      "type": "case",
+      "path": "cases/urgent-deadline-cases.md",
+      "title": "urgent-deadline-cases",
+      "tags": [
+        "案例",
+        "工期",
+        "加急"
+      ],
+      "appliesTo": [
+        "deadline"
+      ],
+      "priority": 8,
+      "sections": [
+        "案例 1",
+        "用户原话",
+        "实际意图",
+        "风险等级",
+        "正确处理思路",
+        "推荐回复",
+        "为什么这么回",
+        "案例 2",
+        "用户原话",
+        "实际意图",
+        "风险等级",
+        "正确处理思路",
+        "推荐回复",
+        "为什么这么回"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/defense-cases.md",
+        "cases/literature-review-cases.md",
+        "cases/mixed-intent-cases.md",
+        "cases/revision-cases.md"
+      ]
+    },
+    {
+      "id": "faq-deadline",
+      "type": "faq",
+      "path": "faq/deadline-faq.md",
+      "title": "deadline-faq",
+      "tags": [
+        "FAQ",
+        "工期"
+      ],
+      "appliesTo": [
+        "deadline"
+      ],
+      "priority": 6,
+      "sections": [
+        "问：客户问多久能做，先怎么回？",
+        "问：遇到非常赶的工期怎么办？",
+        "问：客户说“就差一点”能信吗？"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/urgent-deadline-cases.md",
+        "faq/materials-faq.md",
+        "faq/pricing-faq.md",
+        "intents/deadline.md"
+      ]
+    },
+    {
+      "id": "faq-materials",
+      "type": "faq",
+      "path": "faq/materials-faq.md",
+      "title": "materials-faq",
+      "tags": [
+        "FAQ",
+        "材料"
+      ],
+      "appliesTo": [
+        "material_check"
+      ],
+      "priority": 6,
+      "sections": [
+        "问：为什么总要客户先发材料？",
+        "问：最优先要什么材料？",
+        "问：客户材料不全时应该怎么办？"
+      ],
+      "statusHints": [
+        "待客户补材料"
+      ],
+      "riskLevel": "medium",
+      "relatedDocs": [
+        "faq/deadline-faq.md",
+        "faq/pricing-faq.md"
+      ]
+    },
+    {
+      "id": "faq-pricing",
+      "type": "faq",
+      "path": "faq/pricing-faq.md",
+      "title": "pricing-faq",
+      "tags": [
+        "FAQ",
+        "报价"
+      ],
+      "appliesTo": [
+        "pricing"
+      ],
+      "priority": 6,
+      "sections": [
+        "问：为什么不能直接报价？",
+        "问：客户一直追着问价格怎么办？",
+        "问：什么时候必须人工评估报价？"
+      ],
+      "statusHints": [],
+      "riskLevel": "medium",
+      "relatedDocs": [
+        "faq/deadline-faq.md",
+        "faq/materials-faq.md",
+        "intents/pricing.md",
+        "replies/pricing.md"
+      ]
+    },
+    {
+      "id": "intent-data-analysis",
+      "type": "intent",
+      "path": "intents/data-analysis.md",
+      "title": "data-analysis",
+      "tags": [
+        "数据分析",
+        "统计",
+        "结果",
+        "coding_support",
+        "academic_support"
+      ],
+      "appliesTo": [
+        "coding_support",
+        "academic_support"
+      ],
+      "priority": 9,
+      "sections": [
+        "定义",
+        "常见客户表达",
+        "常见混合表达",
+        "需要先确认的信息",
+        "可直接回复的话术",
+        "需要转人工的情况",
+        "风险点",
+        "相关联任务"
+      ],
+      "statusHints": [
+        "待客户补材料"
+      ],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "sops/data-analysis-workflow.md"
+      ]
+    },
+    {
+      "id": "intent-intents-deadline",
+      "type": "intent",
+      "path": "intents/deadline.md",
+      "title": "deadline",
+      "tags": [],
+      "appliesTo": [],
+      "priority": 5,
+      "sections": [
+        "定义",
+        "常见客户表达",
+        "常见混合表达",
+        "需要先确认的信息",
+        "可直接回复的话术",
+        "需要转人工的情况",
+        "风险点",
+        "相关联任务"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/urgent-deadline-cases.md",
+        "faq/deadline-faq.md",
+        "replies/deadline.md"
+      ]
+    },
+    {
+      "id": "intent-defense-ppt",
+      "type": "intent",
+      "path": "intents/defense-ppt.md",
+      "title": "defense-ppt",
+      "tags": [
+        "答辩",
+        "PPT",
+        "展示"
+      ],
+      "appliesTo": [
+        "design_support",
+        "academic_support"
+      ],
+      "priority": 8,
+      "sections": [
+        "定义",
+        "常见客户表达",
+        "常见混合表达",
+        "需要先确认的信息",
+        "可直接回复的话术",
+        "需要转人工的情况",
+        "风险点",
+        "相关联任务"
+      ],
+      "statusHints": [
+        "待客户补材料"
+      ],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/defense-cases.md",
+        "sops/defense-ppt-workflow.md"
+      ]
+    },
+    {
+      "id": "intent-literature-review",
+      "type": "intent",
+      "path": "intents/literature-review.md",
+      "title": "literature-review",
+      "tags": [
+        "论文",
+        "文献综述",
+        "academic_support"
+      ],
+      "appliesTo": [
+        "academic_support"
+      ],
+      "priority": 10,
+      "sections": [
+        "定义",
+        "常见客户表达",
+        "常见混合表达",
+        "需要先确认的信息",
+        "可直接回复的话术",
+        "需要转人工的情况",
+        "风险点",
+        "相关联任务"
+      ],
+      "statusHints": [
+        "待客户补材料"
+      ],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/literature-review-cases.md",
+        "sops/literature-review-workflow.md"
+      ]
+    },
+    {
+      "id": "intent-intents-material-check",
+      "type": "intent",
+      "path": "intents/material-check.md",
+      "title": "material-check",
+      "tags": [],
+      "appliesTo": [],
+      "priority": 5,
+      "sections": [
+        "定义",
+        "常见客户表达",
+        "常见混合表达",
+        "需要先确认的信息",
+        "可直接回复的话术",
+        "需要转人工的情况",
+        "风险点",
+        "相关联任务"
+      ],
+      "statusHints": [
+        "待客户补材料"
+      ],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "faq/materials-faq.md",
+        "replies/waiting-material.md"
+      ]
+    },
+    {
+      "id": "intent-intents-pricing",
+      "type": "intent",
+      "path": "intents/pricing.md",
+      "title": "pricing",
+      "tags": [],
+      "appliesTo": [],
+      "priority": 5,
+      "sections": [
+        "定义",
+        "常见客户表达",
+        "常见混合表达",
+        "需要先确认的信息",
+        "可直接回复的话术",
+        "需要转人工的情况",
+        "风险点",
+        "相关联任务"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "faq/pricing-faq.md",
+        "replies/pricing.md"
+      ]
+    },
+    {
+      "id": "intent-revision",
+      "type": "intent",
+      "path": "intents/revision.md",
+      "title": "revision",
+      "tags": [
+        "论文",
+        "返修",
+        "修改",
+        "revision_request"
+      ],
+      "appliesTo": [
+        "revision_request"
+      ],
+      "priority": 10,
+      "sections": [
+        "定义",
+        "常见客户表达",
+        "常见混合表达",
+        "需要先确认的信息",
+        "可直接回复的话术",
+        "需要转人工的情况",
+        "风险点",
+        "相关联任务"
+      ],
+      "statusHints": [
+        "待客户补材料"
+      ],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/revision-cases.md",
+        "sops/revision-workflow.md"
+      ]
+    },
+    {
+      "id": "policy-compliance-boundaries",
+      "type": "policy",
+      "path": "policy/compliance-boundaries.md",
+      "title": "compliance-boundaries",
+      "tags": [
+        "风控",
+        "合规",
+        "边界"
+      ],
+      "appliesTo": [
+        "all"
+      ],
+      "priority": 8,
+      "sections": [
+        "基本边界",
+        "高风险边界",
+        "推荐替代表达"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": []
+    },
+    {
+      "id": "policy-forbidden-promises",
+      "type": "policy",
+      "path": "policy/forbidden-promises.md",
+      "title": "forbidden-promises",
+      "tags": [
+        "风控",
+        "承诺",
+        "保守表达"
+      ],
+      "appliesTo": [
+        "all"
+      ],
+      "priority": 10,
+      "sections": [
+        "严禁直接承诺",
+        "高风险表达示例",
+        "推荐替代表达",
+        "必须转人工的条件",
+        "渠道差异说明"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": []
+    },
+    {
+      "id": "policy-handoff-rules",
+      "type": "policy",
+      "path": "policy/handoff-rules.md",
+      "title": "handoff-rules",
+      "tags": [
+        "风控",
+        "转人工",
+        "handoff"
+      ],
+      "appliesTo": [
+        "all"
+      ],
+      "priority": 10,
+      "sections": [
+        "触发转人工的核心条件",
+        "高优先级转人工场景",
+        "可继续自动推进的场景",
+        "推荐转人工话术",
+        "备注"
+      ],
+      "statusHints": [
+        "人工接管中"
+      ],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "replies/rejection-and-handoff.md"
+      ]
+    },
+    {
+      "id": "policy-risk-keywords",
+      "type": "policy",
+      "path": "policy/risk-keywords.md",
+      "title": "risk-keywords",
+      "tags": [
+        "风控",
+        "关键词",
+        "高风险"
+      ],
+      "appliesTo": [
+        "all"
+      ],
+      "priority": 8,
+      "sections": [
+        "高风险关键词",
+        "处理原则",
+        "推荐处理方式"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "replies/risk-control.md"
+      ]
+    },
+    {
+      "id": "reply-deadline",
+      "type": "reply",
+      "path": "replies/deadline.md",
+      "title": "deadline",
+      "tags": [
+        "工期",
+        "加急",
+        "deadline"
+      ],
+      "appliesTo": [
+        "deadline"
+      ],
+      "priority": 10,
+      "sections": [
+        "场景",
+        "推荐语气",
+        "可直接发送模板",
+        "更强推进版本",
+        "更保守版本",
+        "禁用表达"
+      ],
+      "statusHints": [
+        "本轮已完成"
+      ],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/urgent-deadline-cases.md",
+        "faq/deadline-faq.md",
+        "intents/deadline.md"
+      ]
+    },
+    {
+      "id": "reply-first-contact",
+      "type": "reply",
+      "path": "replies/first-contact.md",
+      "title": "first-contact",
+      "tags": [
+        "首轮接待",
+        "通用",
+        "接待"
+      ],
+      "appliesTo": [
+        "general_inquiry"
+      ],
+      "priority": 9,
+      "sections": [
+        "场景",
+        "推荐语气",
+        "可直接发送模板",
+        "更强推进版本",
+        "更保守版本",
+        "禁用表达"
+      ],
+      "statusHints": [],
+      "riskLevel": "low",
+      "relatedDocs": []
+    },
+    {
+      "id": "reply-need-clarification",
+      "type": "reply",
+      "path": "replies/need-clarification.md",
+      "title": "need-clarification",
+      "tags": [
+        "追问",
+        "信息补齐",
+        "通用"
+      ],
+      "appliesTo": [
+        "general_inquiry",
+        "material_check",
+        "deadline"
+      ],
+      "priority": 10,
+      "sections": [
+        "场景",
+        "推荐语气",
+        "可直接发送模板",
+        "更强推进版本",
+        "更保守版本",
+        "禁用表达"
+      ],
+      "statusHints": [],
+      "riskLevel": "low",
+      "relatedDocs": []
+    },
+    {
+      "id": "reply-pricing",
+      "type": "reply",
+      "path": "replies/pricing.md",
+      "title": "pricing",
+      "tags": [
+        "报价",
+        "收费"
+      ],
+      "appliesTo": [
+        "pricing"
+      ],
+      "priority": 10,
+      "sections": [
+        "场景",
+        "推荐语气",
+        "可直接发送模板",
+        "更强推进版本",
+        "更保守版本",
+        "禁用表达"
+      ],
+      "statusHints": [],
+      "riskLevel": "medium",
+      "relatedDocs": [
+        "faq/pricing-faq.md",
+        "intents/pricing.md"
+      ]
+    },
+    {
+      "id": "reply-rejection-and-handoff",
+      "type": "reply",
+      "path": "replies/rejection-and-handoff.md",
+      "title": "rejection-and-handoff",
+      "tags": [
+        "转人工",
+        "handoff",
+        "拒绝推进"
+      ],
+      "appliesTo": [
+        "all"
+      ],
+      "priority": 8,
+      "sections": [
+        "场景",
+        "推荐语气",
+        "可直接发送模板",
+        "更强推进版本",
+        "更保守版本",
+        "禁用表达"
+      ],
+      "statusHints": [
+        "人工接管中"
+      ],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "policy/handoff-rules.md"
+      ]
+    },
+    {
+      "id": "reply-risk-control",
+      "type": "reply",
+      "path": "replies/risk-control.md",
+      "title": "risk-control",
+      "tags": [
+        "风险",
+        "保守回复",
+        "高风险"
+      ],
+      "appliesTo": [
+        "all"
+      ],
+      "priority": 8,
+      "sections": [
+        "场景",
+        "推荐语气",
+        "可直接发送模板",
+        "更强推进版本",
+        "更保守版本",
+        "禁用表达"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "policy/risk-keywords.md"
+      ]
+    },
+    {
+      "id": "reply-waiting-material",
+      "type": "reply",
+      "path": "replies/waiting-material.md",
+      "title": "waiting-material",
+      "tags": [
+        "等待材料",
+        "跟进"
+      ],
+      "appliesTo": [
+        "material_check"
+      ],
+      "priority": 10,
+      "sections": [
+        "场景",
+        "推荐语气",
+        "可直接发送模板",
+        "更强推进版本",
+        "更保守版本",
+        "禁用表达"
+      ],
+      "statusHints": [
+        "待客户补材料"
+      ],
+      "riskLevel": "medium",
+      "relatedDocs": [
+        "faq/materials-faq.md",
+        "intents/material-check.md"
+      ]
+    },
+    {
+      "id": "sop-data-analysis-workflow",
+      "type": "sop",
+      "path": "sops/data-analysis-workflow.md",
+      "title": "data-analysis-workflow",
+      "tags": [
+        "workflow",
+        "数据分析",
+        "统计"
+      ],
+      "appliesTo": [
+        "coding_support",
+        "academic_support"
+      ],
+      "priority": 9,
+      "sections": [
+        "适用场景",
+        "输入材料要求",
+        "标准处理步骤",
+        "输出物定义",
+        "常见问题",
+        "时间估算参考",
+        "风险与边界",
+        "交付前检查清单"
+      ],
+      "statusHints": [],
+      "riskLevel": "medium",
+      "relatedDocs": [
+        "intents/data-analysis.md",
+        "sops/defense-ppt-workflow.md",
+        "sops/literature-review-workflow.md",
+        "sops/revision-workflow.md"
+      ]
+    },
+    {
+      "id": "sop-defense-ppt-workflow",
+      "type": "sop",
+      "path": "sops/defense-ppt-workflow.md",
+      "title": "defense-ppt-workflow",
+      "tags": [
+        "workflow",
+        "答辩",
+        "PPT"
+      ],
+      "appliesTo": [
+        "design_support",
+        "academic_support"
+      ],
+      "priority": 8,
+      "sections": [
+        "适用场景",
+        "输入材料要求",
+        "标准处理步骤",
+        "输出物定义",
+        "常见问题",
+        "时间估算参考",
+        "风险与边界",
+        "交付前检查清单"
+      ],
+      "statusHints": [],
+      "riskLevel": "medium",
+      "relatedDocs": [
+        "cases/defense-cases.md",
+        "intents/defense-ppt.md",
+        "sops/data-analysis-workflow.md",
+        "sops/literature-review-workflow.md"
+      ]
+    },
+    {
+      "id": "sop-literature-review-workflow",
+      "type": "sop",
+      "path": "sops/literature-review-workflow.md",
+      "title": "literature-review-workflow",
+      "tags": [
+        "workflow",
+        "文献综述",
+        "academic_support"
+      ],
+      "appliesTo": [
+        "academic_support"
+      ],
+      "priority": 10,
+      "sections": [
+        "适用场景",
+        "输入材料要求",
+        "标准处理步骤",
+        "输出物定义",
+        "常见问题",
+        "时间估算参考",
+        "风险与边界",
+        "交付前检查清单"
+      ],
+      "statusHints": [],
+      "riskLevel": "medium",
+      "relatedDocs": [
+        "cases/literature-review-cases.md",
+        "intents/literature-review.md",
+        "sops/data-analysis-workflow.md",
+        "sops/defense-ppt-workflow.md"
+      ]
+    },
+    {
+      "id": "sop-revision-workflow",
+      "type": "sop",
+      "path": "sops/revision-workflow.md",
+      "title": "revision-workflow",
+      "tags": [
+        "workflow",
+        "返修",
+        "revision_request"
+      ],
+      "appliesTo": [
+        "revision_request"
+      ],
+      "priority": 10,
+      "sections": [
+        "适用场景",
+        "输入材料要求",
+        "标准处理步骤",
+        "输出物定义",
+        "常见问题",
+        "时间估算参考",
+        "风险与边界",
+        "交付前检查清单"
+      ],
+      "statusHints": [],
+      "riskLevel": "high",
+      "relatedDocs": [
+        "cases/revision-cases.md",
+        "intents/revision.md",
+        "sops/data-analysis-workflow.md",
+        "sops/defense-ppt-workflow.md"
+      ]
+    }
+  ]
+}

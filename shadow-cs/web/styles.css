@@ -106,10 +106,15 @@ textarea { width: 100%; min-height: 88px; resize: vertical; border: 1px solid va
 .kv-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
 .kv-label { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
 .kv-value { font-weight: 600; }
-.checklist-block { margin-top: 12px; padding: 12px; border: 1px dashed var(--border); border-radius: 12px; background: #fafcff; }
+.checklist-block, .knowledge-block { margin-top: 12px; padding: 12px; border: 1px dashed var(--border); border-radius: 12px; background: #fafcff; }
+.knowledge-block.compact { background: #fffdf7; }
 .checklist-title { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
 .checklist-panel { display: grid; gap: 6px; }
 .checklist-item { font-size: 13px; color: #334155; line-height: 1.5; }
+.knowledge-meta { display: grid; gap: 8px; }
+.kv-item.compact { padding: 8px 10px; }
+.knowledge-block .checklist-item { word-break: break-word; }
+.inspector { overflow: auto; }
 .suggested-reply { min-height: 110px; border: 1px dashed var(--border); border-radius: 12px; padding: 12px; line-height: 1.6; background: #fafcff; }
 .internal-note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fff7ed; color: #9a3412; font-size: 12px; line-height: 1.6; }
 .recommended-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

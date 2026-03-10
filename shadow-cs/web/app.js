@@ -19,6 +19,14 @@ const checklistPanel = document.getElementById('checklistPanel');
 const suggestedReply = document.getElementById('suggestedReply');
 const internalNote = document.getElementById('internalNote');
 const recommendedActions = document.getElementById('recommendedActions');
+const knowledgeMeta = document.getElementById('knowledgeMeta');
+const knowledgeRequiredInfo = document.getElementById('knowledgeRequiredInfo');
+const knowledgeHandoffSignals = document.getElementById('knowledgeHandoffSignals');
+const knowledgeCaseDocs = document.getElementById('knowledgeCaseDocs');
+const knowledgeCaseHighlights = document.getElementById('knowledgeCaseHighlights');
+const knowledgeFaqDocs = document.getElementById('knowledgeFaqDocs');
+const knowledgeFaqHighlights = document.getElementById('knowledgeFaqHighlights');
+const knowledgeRiskGuidance = document.getElementById('knowledgeRiskGuidance');
 const tracePanel = document.getElementById('tracePanel');
 const messageInput = document.getElementById('messageInput');
 const messageDraftHint = document.getElementById('messageDraftHint');
@@ -336,6 +344,35 @@ function renderMessages(conversation) {
 function getRecommendedActions(conversation) {
   const actions = [];
   const intentLabels = conversation.ai?.intentLabels || [];
+  const knowledge = conversation.ai?.knowledge || {};
+
+  if (knowledge.requiredInfo?.length) {
+    actions.push({
+      label: '按知识库继续追问',
+      text: `我先把关键信息收齐，你先补这几项：${knowledge.requiredInfo.slice(0, 3).join('、')}。`,
+    });
+  }
+
+  if (knowledge.handoffSignals?.length && (conversation.risk || conversation.waitingHuman)) {
+    actions.push({
+      label: '按风控口径处理',
+      text: `这条我先不直接往下承诺，当前更适合先确认：${knowledge.handoffSignals.slice(0, 2).join('；')}。`,
+    });
+  }
+
+  if (knowledge.faqHighlights?.length) {
+    const faqAnswer = knowledge.faqHighlights.find((item) => item.startsWith('答：'))?.replace(/^答：/, '').trim();
+    if (faqAnswer) {
+      actions.push({ label: '参考 FAQ 回答', text: faqAnswer });
+    }
+  }
+
+  if (knowledge.caseHighlights?.length) {
+    actions.push({
+      label: '参考案例处理',
+      text: `这类情况更稳的处理方式是：${knowledge.caseHighlights[0]}`,
+    });
+  }
 
   if (conversation.risk) {
     actions.push({ label: '先收背景材料', text: '这类需求我这边先不直接承诺，你先把背景、已有材料和目标发我，我先帮你整理成可评估的内容。' });
@@ -375,12 +412,50 @@ function getRecommendedActions(conversation) {
   const deduped = [];
   const seen = new Set();
   for (const action of actions) {
-    if (seen.has(action.label)) continue;
+    if (seen.has(action.label) || seen.has(action.text)) continue;
     seen.add(action.label);
+    seen.add(action.text);
     deduped.push(action);
   }
 
   return deduped.slice(0, 4);
+}
+
+function renderKnowledgePanels(ai) {
+  const knowledge = ai.knowledge || {};
+  const metaItems = [
+    ['意图文档', knowledge.intentDoc || '未命中'],
+    ['回复文档', knowledge.replyDoc || '未命中'],
+    ['策略文档', knowledge.policyDoc || '未命中'],
+  ];
+
+  knowledgeMeta.innerHTML = metaItems.map(([label, value]) => `
+    <div class="kv-item compact">
+      <div class="kv-label">${label}</div>
+      <div class="kv-value">${value}</div>
+    </div>
+  `).join('');
+
+  const requiredInfo = knowledge.requiredInfo?.length ? knowledge.requiredInfo : ['当前暂无额外追问建议'];
+  knowledgeRequiredInfo.innerHTML = requiredInfo.map((item) => `<div class="checklist-item">• ${item}</div>`).join('');
+
+  const handoffSignals = knowledge.handoffSignals?.length ? knowledge.handoffSignals : ['当前暂无明确转人工信号'];
+  knowledgeHandoffSignals.innerHTML = handoffSignals.map((item) => `<div class="checklist-item">• ${item}</div>`).join('');
+
+  const caseDocs = knowledge.caseDocs?.length ? knowledge.caseDocs : ['当前暂无命中案例文档'];
+  knowledgeCaseDocs.innerHTML = caseDocs.map((item) => `<div class="checklist-item">• ${item}</div>`).join('');
+
+  const caseHighlights = knowledge.caseHighlights?.length ? knowledge.caseHighlights : ['当前暂无案例处理摘要'];
+  knowledgeCaseHighlights.innerHTML = caseHighlights.map((item) => `<div class="checklist-item">• ${item}</div>`).join('');
+
+  const faqDocs = knowledge.faqDocs?.length ? knowledge.faqDocs : ['当前暂无命中 FAQ 文档'];
+  knowledgeFaqDocs.innerHTML = faqDocs.map((item) => `<div class="checklist-item">• ${item}</div>`).join('');
+
+  const faqHighlights = knowledge.faqHighlights?.length ? knowledge.faqHighlights : ['当前暂无 FAQ 摘要'];
+  knowledgeFaqHighlights.innerHTML = faqHighlights.map((item) => `<div class="checklist-item">• ${item}</div>`).join('');
+
+  const riskGuidance = knowledge.riskGuidance?.length ? knowledge.riskGuidance : ['当前暂无额外保守表达建议'];
+  knowledgeRiskGuidance.innerHTML = riskGuidance.map((item) => `<div class="checklist-item">• ${item}</div>`).join('');
 }
 
 function renderInspector(conversation) {
@@ -405,6 +480,7 @@ function renderInspector(conversation) {
 
   const checklist = ai.checklist || ['确认具体交付内容', '确认截止时间', '确认现有材料是否齐全'];
   checklistPanel.innerHTML = checklist.map((item) => `<div class="checklist-item">• ${item}</div>`).join('');
+  renderKnowledgePanels(ai);
 
   suggestedReply.textContent = ai.suggestedReply || '你先把具体需求、截止时间和现有材料发我，我先帮你判断怎么推进。';
   internalNote.textContent = ai.internalNote || '内部提示：先补齐需求范围、交付内容、截止时间和现有材料。';
