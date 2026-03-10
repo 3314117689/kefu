@@ -165,7 +165,7 @@ function renderConversationList() {
 function renderChatHeader(conversation) {
   chatHeader.innerHTML = `
     <h2>${conversation.name}</h2>
-    <p>${conversation.channel} · ${conversation.status} · ${conversation.summary}</p>
+    <p>${conversation.channel} · ${conversation.status || '跟进中'} · ${conversation.summary || '暂无摘要'}</p>
   `;
 }
 
@@ -232,14 +232,16 @@ function getRecommendedActions(conversation) {
 }
 
 function renderInspector(conversation) {
+  const ai = conversation.ai || {};
+  const trace = ai.trace || {};
   const info = [
-    ['主意图', conversation.ai.intentLabel || conversation.ai.intent],
-    ['意图标签', (conversation.ai.intentLabels || conversation.ai.intents || [conversation.ai.intent]).join(' / ')],
-    ['推荐路由', conversation.ai.route],
-    ['风险等级', conversation.ai.risk],
-    ['建议转人工', conversation.ai.handoff],
-    ['转人工原因', conversation.ai.handoffReason || '无'],
-    ['会话状态', conversation.status],
+    ['主意图', ai.intentLabel || ai.intent || '通用咨询'],
+    ['意图标签', (ai.intentLabels || ai.intents || [ai.intent || 'general_inquiry']).join(' / ')],
+    ['推荐路由', ai.route || 'general-agent'],
+    ['风险等级', ai.risk || '无'],
+    ['建议转人工', ai.handoff || '否'],
+    ['转人工原因', ai.handoffReason || '无'],
+    ['会话状态', conversation.status || '跟进中'],
   ];
 
   aiSummary.innerHTML = info.map(([label, value]) => `
@@ -249,11 +251,11 @@ function renderInspector(conversation) {
     </div>
   `).join('');
 
-  const checklist = conversation.ai.checklist || ['确认具体交付内容', '确认截止时间', '确认现有材料是否齐全'];
+  const checklist = ai.checklist || ['确认具体交付内容', '确认截止时间', '确认现有材料是否齐全'];
   checklistPanel.innerHTML = checklist.map((item) => `<div class="checklist-item">• ${item}</div>`).join('');
 
-  suggestedReply.textContent = conversation.ai.suggestedReply;
-  internalNote.textContent = conversation.ai.internalNote || '内部提示：先补齐需求范围、交付内容、截止时间和现有材料。';
+  suggestedReply.textContent = ai.suggestedReply || '你先把具体需求、截止时间和现有材料发我，我先帮你判断怎么推进。';
+  internalNote.textContent = ai.internalNote || '内部提示：先补齐需求范围、交付内容、截止时间和现有材料。';
   const actions = getRecommendedActions(conversation);
   const actionTone = conversation.risk ? 'danger' : conversation.waitingHuman ? 'warning' : '';
   recommendedActions.innerHTML = actions.map((action, index) => `<button class="btn quick-action-btn ${actionTone}" data-index="${index}">${action.label}</button>`).join('');
@@ -264,8 +266,8 @@ function renderInspector(conversation) {
     });
   });
   const traceView = {
-    ...conversation.ai.trace,
-    intents: conversation.ai.trace.intentLabels || conversation.ai.trace.intents,
+    ...trace,
+    intents: trace.intentLabels || trace.intents || [],
   };
   tracePanel.textContent = JSON.stringify(traceView, null, 2);
 }

@@ -46,21 +46,37 @@ function buildSummary(result) {
 }
 
 function normalizeConversation(conversation) {
-  if (!conversation.ai) return conversation;
+  if (!conversation.ai) conversation.ai = {};
+  if (!Array.isArray(conversation.messages)) conversation.messages = [];
 
   const intents = conversation.ai.intents || (conversation.ai.intent ? [conversation.ai.intent] : []);
   const intent = conversation.ai.intent || intents[0] || 'general_inquiry';
-  const intentLabels = formatIntentLabels(intents.length ? intents : [intent]);
+  const normalizedIntents = intents.length ? intents : [intent];
+  const intentLabels = formatIntentLabels(normalizedIntents);
 
   conversation.ai.intent = intent;
   conversation.ai.intentLabel = formatIntentLabel(intent);
-  conversation.ai.intents = intents.length ? intents : [intent];
+  conversation.ai.intents = normalizedIntents;
   conversation.ai.intentLabels = intentLabels;
+  conversation.ai.route = conversation.ai.route || 'general-agent';
+  conversation.ai.risk = conversation.ai.risk || (conversation.risk ? '高' : '无');
+  conversation.ai.handoff = conversation.ai.handoff || (conversation.waitingHuman ? '是' : '否');
+  conversation.ai.handoffReason = conversation.ai.handoffReason || (conversation.waitingHuman ? '待人工进一步处理' : '可由系统继续处理');
+  conversation.ai.suggestedReply = conversation.ai.suggestedReply || conversation.ai.rawSuggestedReply || '你先把具体需求、截止时间和现有材料发我，我先帮你判断怎么推进。';
+  conversation.ai.rawSuggestedReply = conversation.ai.rawSuggestedReply || conversation.ai.suggestedReply;
+  conversation.ai.checklist = Array.isArray(conversation.ai.checklist) && conversation.ai.checklist.length
+    ? conversation.ai.checklist
+    : ['确认具体交付内容', '确认截止时间', '确认现有材料是否齐全'];
+  conversation.ai.internalNote = conversation.ai.internalNote || `内部提示：${conversation.ai.checklist.join('、')}。`;
 
-  if (conversation.ai.trace) {
-    conversation.ai.trace.intents = conversation.ai.trace.intents || conversation.ai.intents;
-    conversation.ai.trace.intentLabels = formatIntentLabels(conversation.ai.trace.intents || []);
-  }
+  if (!conversation.ai.trace) conversation.ai.trace = {};
+  conversation.ai.trace.route = conversation.ai.trace.route || [conversation.ai.route];
+  conversation.ai.trace.confidence = conversation.ai.trace.confidence ?? null;
+  conversation.ai.trace.notes = conversation.ai.trace.notes || conversation.ai.handoffReason;
+  conversation.ai.trace.riskHits = conversation.ai.trace.riskHits || [];
+  conversation.ai.trace.intents = conversation.ai.trace.intents || conversation.ai.intents;
+  conversation.ai.trace.intentLabels = formatIntentLabels(conversation.ai.trace.intents || []);
+  conversation.ai.trace.mixed = conversation.ai.trace.mixed ?? ((conversation.ai.trace.intents || []).length > 1);
 
   if ((conversation.summary || '').includes('recent intent:') || (conversation.summary || '').includes('最近意图：')) {
     conversation.summary = conversation.ai.trace?.mixed
