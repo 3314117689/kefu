@@ -69,6 +69,9 @@ function switchConversation(nextId) {
   state.activeConversationId = nextId;
   messageInput.value = '';
   humanReplyInput.value = state.humanDrafts[nextId] || '';
+  if (!state.humanDrafts[nextId]) {
+    state.draftSources[nextId] = '';
+  }
   render();
 }
 
@@ -362,12 +365,6 @@ function getDraftBlocks() {
   return humanReplyInput.value.trim().split(/\n\s*\n/).filter(Boolean);
 }
 
-function setDraftSource(label) {
-  const active = getActiveConversation();
-  if (!active) return;
-  state.draftSources[active.id] = label;
-}
-
 function updateDraftHint() {
   const text = humanReplyInput.value.trim();
   if (!text) {
@@ -461,6 +458,7 @@ sendHumanReplyBtn.addEventListener('click', async () => {
   const idx = state.conversations.findIndex((x) => x.id === data.conversation.id);
   state.conversations[idx] = data.conversation;
   state.humanDrafts[active.id] = '';
+  state.draftSources[active.id] = '';
   humanReplyInput.value = '';
   render();
 });
