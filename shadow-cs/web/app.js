@@ -20,6 +20,7 @@ const humanDraftHint = document.getElementById('humanDraftHint');
 const simulateBtn = document.getElementById('simulateBtn');
 const takeoverBtn = document.getElementById('takeoverBtn');
 const sendHumanReplyBtn = document.getElementById('sendHumanReplyBtn');
+const clearSuggestedBtn = document.getElementById('clearSuggestedBtn');
 const useReplyBtn = document.getElementById('useReplyBtn');
 const searchInput = document.getElementById('searchInput');
 
@@ -383,6 +384,7 @@ function render() {
   renderInspector(active);
   humanReplyInput.value = state.humanDrafts[active.id] || humanReplyInput.value || '';
   updateDraftHint();
+  clearSuggestedBtn.disabled = getDraftBlocks().length < 2;
 }
 
 async function loadConversations() {
@@ -451,6 +453,21 @@ humanReplyInput.addEventListener('input', () => {
   if (!active) return;
   state.humanDrafts[active.id] = humanReplyInput.value;
   updateDraftHint();
+  clearSuggestedBtn.disabled = getDraftBlocks().length < 2;
+});
+
+clearSuggestedBtn.addEventListener('click', () => {
+  const blocks = getDraftBlocks();
+  if (blocks.length < 2) return;
+
+  humanReplyInput.value = blocks[0];
+  const active = getActiveConversation();
+  if (active) {
+    state.humanDrafts[active.id] = humanReplyInput.value;
+  }
+  updateDraftHint();
+  clearSuggestedBtn.disabled = true;
+  humanReplyInput.focus();
 });
 
 useReplyBtn.addEventListener('click', () => {
@@ -463,6 +480,8 @@ useReplyBtn.addEventListener('click', () => {
     state.humanDrafts[active.id] = humanReplyInput.value;
   }
 
+  updateDraftHint();
+  clearSuggestedBtn.disabled = getDraftBlocks().length < 2;
   humanReplyInput.focus();
 });
 
