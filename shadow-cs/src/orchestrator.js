@@ -94,6 +94,7 @@ function handleMessage({ conversation, message }) {
     reply: rewritten.reply,
     replyDraft: rewritten.customerReply,
     internalNote: rewritten.internalNote,
+    checklist: rewritten.checklist,
   };
 }
 

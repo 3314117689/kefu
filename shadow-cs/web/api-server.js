@@ -152,6 +152,7 @@ async function handleApi(req, res) {
         suggestedReply: result.replyDraft || result.reply,
         rawSuggestedReply: result.reply,
         internalNote: result.internalNote || '',
+        checklist: result.checklist || [],
         handoffReason,
         trace: {
           route: [

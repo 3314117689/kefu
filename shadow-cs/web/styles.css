@@ -70,6 +70,10 @@ textarea { width: 100%; min-height: 88px; resize: vertical; border: 1px solid va
 .kv-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
 .kv-label { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
 .kv-value { font-weight: 600; }
+.checklist-block { margin-top: 12px; padding: 12px; border: 1px dashed var(--border); border-radius: 12px; background: #fafcff; }
+.checklist-title { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.checklist-panel { display: grid; gap: 6px; }
+.checklist-item { font-size: 13px; color: #334155; line-height: 1.5; }
 .suggested-reply { min-height: 110px; border: 1px dashed var(--border); border-radius: 12px; padding: 12px; line-height: 1.6; background: #fafcff; }
 .internal-note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fff7ed; color: #9a3412; font-size: 12px; line-height: 1.6; }
 .recommended-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

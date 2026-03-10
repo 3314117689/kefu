@@ -7,6 +7,7 @@ const conversationList = document.getElementById('conversationList');
 const chatHeader = document.getElementById('chatHeader');
 const messageList = document.getElementById('messageList');
 const aiSummary = document.getElementById('aiSummary');
+const checklistPanel = document.getElementById('checklistPanel');
 const suggestedReply = document.getElementById('suggestedReply');
 const internalNote = document.getElementById('internalNote');
 const recommendedActions = document.getElementById('recommendedActions');
@@ -156,6 +157,9 @@ function renderInspector(conversation) {
       <div class="kv-value">${value}</div>
     </div>
   `).join('');
+
+  const checklist = conversation.ai.checklist || ['确认具体交付内容', '确认截止时间', '确认现有材料是否齐全'];
+  checklistPanel.innerHTML = checklist.map((item) => `<div class="checklist-item">• ${item}</div>`).join('');
 
   suggestedReply.textContent = conversation.ai.suggestedReply;
   internalNote.textContent = conversation.ai.internalNote || '内部提示：先补齐需求范围、交付内容、截止时间和现有材料。';
