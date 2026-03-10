@@ -21,6 +21,7 @@ const simulateBtn = document.getElementById('simulateBtn');
 const takeoverBtn = document.getElementById('takeoverBtn');
 const sendHumanReplyBtn = document.getElementById('sendHumanReplyBtn');
 const clearSuggestedBtn = document.getElementById('clearSuggestedBtn');
+const replaceReplyBtn = document.getElementById('replaceReplyBtn');
 const useReplyBtn = document.getElementById('useReplyBtn');
 const searchInput = document.getElementById('searchInput');
 
@@ -465,6 +466,20 @@ clearSuggestedBtn.addEventListener('click', () => {
   if (active) {
     state.humanDrafts[active.id] = humanReplyInput.value;
   }
+  updateDraftHint();
+  clearSuggestedBtn.disabled = true;
+  humanReplyInput.focus();
+});
+
+replaceReplyBtn.addEventListener('click', () => {
+  const nextText = getActiveConversation().ai.suggestedReply;
+  humanReplyInput.value = nextText;
+
+  const active = getActiveConversation();
+  if (active) {
+    state.humanDrafts[active.id] = humanReplyInput.value;
+  }
+
   updateDraftHint();
   clearSuggestedBtn.disabled = true;
   humanReplyInput.focus();
