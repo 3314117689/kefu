@@ -21,6 +21,22 @@
         <input id="searchInput" class="search" placeholder="搜索客户 / 消息" />
       </div>
 
+      <div class="quick-create-card">
+        <div class="section-title">快速新建会话</div>
+        <div class="quick-create-fields">
+          <input id="newConversationName" class="search" placeholder="客户名 / 备注名" />
+          <select id="newConversationChannel" class="search">
+            <option value="企业微信">企业微信</option>
+            <option value="闲鱼">闲鱼</option>
+            <option value="淘宝">淘宝</option>
+            <option value="微信">微信</option>
+            <option value="其他">其他</option>
+          </select>
+          <textarea id="newConversationMessage" class="quick-create-textarea" placeholder="首条客户消息：新建后会直接进入系统并生成建议回复"></textarea>
+          <button id="createConversationBtn" class="btn btn-primary">新建并开始跟进</button>
+        </div>
+      </div>
+
       <div class="section-title">会话列表</div>
       <div class="section-tip">优先显示待人工、风险和混合需求</div>
       <div id="conversationList" class="conversation-list"></div>

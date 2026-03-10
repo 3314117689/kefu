@@ -29,6 +29,10 @@ const clearSuggestedBtn = document.getElementById('clearSuggestedBtn');
 const replaceReplyBtn = document.getElementById('replaceReplyBtn');
 const useReplyBtn = document.getElementById('useReplyBtn');
 const searchInput = document.getElementById('searchInput');
+const newConversationName = document.getElementById('newConversationName');
+const newConversationChannel = document.getElementById('newConversationChannel');
+const newConversationMessage = document.getElementById('newConversationMessage');
+const createConversationBtn = document.getElementById('createConversationBtn');
 
 async function api(url, options = {}) {
   const res = await fetch(url, {
@@ -558,6 +562,35 @@ useReplyBtn.addEventListener('click', () => {
 });
 
 searchInput.addEventListener('input', renderConversationList);
+
+createConversationBtn.addEventListener('click', async () => {
+  const name = newConversationName.value.trim();
+  const channel = newConversationChannel.value.trim();
+  const firstMessage = newConversationMessage.value.trim();
+
+  if (!name) {
+    window.alert('先填客户名。');
+    return;
+  }
+
+  if (!firstMessage) {
+    window.alert('先填首条客户消息。');
+    return;
+  }
+
+  const data = await api('/api/conversations', {
+    method: 'POST',
+    body: JSON.stringify({ name, channel, text: firstMessage }),
+  });
+
+  state.conversations.unshift(data.conversation);
+  state.activeConversationId = data.conversation.id;
+  newConversationName.value = '';
+  newConversationMessage.value = '';
+  messageInput.value = '';
+  humanReplyInput.value = '';
+  render();
+});
 
 loadConversations().catch((err) => {
   chatHeader.innerHTML = `<h2>加载失败</h2><p>${err.message}</p>`;

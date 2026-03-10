@@ -21,7 +21,10 @@ body { margin: 0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", san
 .brand h1 { margin: 0; font-size: 20px; }
 .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 .status-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--success); }
-.search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: #f8fafc; }
+.search { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: #f8fafc; font: inherit; }
+.quick-create-card { margin-top: 14px; padding: 12px; border: 1px dashed var(--border); border-radius: 16px; background: #fafcff; }
+.quick-create-fields { display: grid; gap: 8px; }
+.quick-create-textarea { min-height: 88px; }
 .section-title { font-size: 13px; color: var(--muted); margin: 14px 0 4px; }
 .section-tip { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
 .conversation-list { overflow: auto; display: flex; flex-direction: column; gap: 10px; }

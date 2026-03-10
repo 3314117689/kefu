@@ -131,6 +131,80 @@ async function handleApi(req, res) {
     return sendJson(res, 200, { dataFile });
   }
 
+  if (req.method === 'POST' && req.url === '/api/conversations') {
+    try {
+      const body = await parseBody(req);
+      const name = String(body.name || '').trim();
+      const channel = String(body.channel || '').trim() || '其他';
+      const rawText = String(body.text || '').trim();
+
+      if (!name) return sendJson(res, 400, { error: 'name is required' });
+      if (!rawText) return sendJson(res, 400, { error: 'text is required' });
+
+      const domainConversation = createConversation({ channel, customerName: name, sourceAccount: channel });
+      const conversation = {
+        id: domainConversation.conversationId,
+        name,
+        channel,
+        status: '新线索',
+        waitingHuman: false,
+        risk: false,
+        summary: '新建会话，待系统分析',
+        ai: {},
+        messages: [],
+      };
+
+      const customerTime = nowTime();
+      conversation.messages.push({ sender: 'customer', text: rawText, time: customerTime });
+
+      const domainMessage = createMessage({ conversationId: conversation.id, senderType: 'customer', rawContent: rawText, messageType: 'text' });
+      const result = handleMessage({ conversation: domainConversation, message: domainMessage });
+
+      const aiTime = nowTime();
+      conversation.messages.push({ sender: 'ai', text: result.reply, time: aiTime });
+      conversation.status = result.conversation.status === 'pending_human' ? '待人工' : '跟进中';
+      conversation.waitingHuman = Boolean(result.message.needsHumanReview);
+      conversation.risk = result.trace.risk.riskLevel !== 'none';
+      conversation.summary = buildSummary(result);
+      conversation.ai = {
+        intent: result.conversation.intentType,
+        intentLabel: formatIntentLabel(result.conversation.intentType),
+        intents: result.conversation.intentTags || [result.conversation.intentType],
+        intentLabels: formatIntentLabels(result.conversation.intentTags || [result.conversation.intentType]),
+        route: result.trace.domainResult.agent,
+        risk: result.trace.risk.riskLevel === 'high' ? '高' : result.trace.risk.riskLevel === 'medium' ? '中' : result.trace.risk.riskLevel === 'low' ? '低' : '无',
+        handoff: result.trace.handoff.handoff ? '是' : '否',
+        suggestedReply: result.replyDraft || result.reply,
+        rawSuggestedReply: result.reply,
+        internalNote: result.internalNote || '',
+        checklist: result.checklist || [],
+        handoffReason: result.trace.handoff.reason,
+        trace: {
+          route: [
+            result.trace.route.agent,
+            result.trace.risk.agent,
+            result.trace.domainResult.agent,
+            result.trace.handoff.agent,
+            result.trace.rewritten.agent,
+          ],
+          confidence: result.trace.route.confidence,
+          notes: result.trace.handoff.reason,
+          riskHits: result.trace.risk.hits,
+          mixed: result.trace.route.isMixed,
+          intents: result.trace.route.intents,
+          intentLabels: formatIntentLabels(result.trace.route.intents),
+        }
+      };
+
+      normalizeConversation(conversation);
+      store.conversations.unshift(conversation);
+      persist();
+      return sendJson(res, 200, { conversation });
+    } catch (err) {
+      return sendJson(res, 500, { error: err.message });
+    }
+  }
+
   if (req.method === 'POST' && req.url === '/api/message') {
     try {
       const body = await parseBody(req);
@@ -263,7 +337,7 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-const port = 3031;
+const port = Number(process.env.SHADOW_CS_PORT || 3031);
 server.listen(port, () => {
   console.log(`Shadow CS full web running at http://localhost:${port}`);
   console.log(`Data file: ${dataFile}`);
