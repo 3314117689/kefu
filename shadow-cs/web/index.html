@@ -50,6 +50,8 @@
             <option value="待人工">待人工</option>
             <option value="人工接管中">人工接管中</option>
             <option value="人工已回复">人工已回复</option>
+            <option value="待客户补材料">待客户补材料</option>
+            <option value="本轮已完成">本轮已完成</option>
           </select>
         </div>
         <div class="filter-group">
@@ -70,6 +72,17 @@
     <main class="chat-panel">
       <header class="chat-header" id="chatHeader"></header>
       <div id="chatOverviewBar" class="chat-overview-bar"></div>
+      <div class="conversation-actions-bar">
+        <button id="markReadBtn" class="btn">标记已读</button>
+        <button id="archiveBtn" class="btn">归档</button>
+        <select id="prioritySelect" class="search compact-select">
+          <option value="low">低优先级</option>
+          <option value="normal">普通优先级</option>
+          <option value="high">高优先级</option>
+        </select>
+        <button id="waitingMaterialBtn" class="btn">等待客户补材料</button>
+        <button id="resolveBtn" class="btn btn-primary">本轮已完成</button>
+      </div>
       <section id="messageList" class="message-list"></section>
       <footer class="chat-input-bar">
         <div class="input-section">

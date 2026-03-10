@@ -147,6 +147,9 @@ function normalizeConversation(conversation) {
   item.waitingHuman = Boolean(item.waitingHuman || item.status === '待人工' || item.status === '人工接管中');
   item.risk = Boolean(item.risk);
   item.summary = String(item.summary || '').trim();
+  item.isArchived = Boolean(item.isArchived);
+  item.isRead = item.isRead === undefined ? true : Boolean(item.isRead);
+  item.priority = ['low', 'normal', 'high'].includes(item.priority) ? item.priority : 'normal';
 
   const ai = item.ai && typeof item.ai === 'object' ? { ...item.ai } : {};
   const intents = normalizeStringArray(ai.intents, ai.intent ? [ai.intent] : []);

@@ -150,6 +150,9 @@ async function handleApi(req, res) {
         waitingHuman: false,
         risk: false,
         summary: '新建会话，待系统分析',
+        isArchived: false,
+        isRead: false,
+        priority: 'normal',
         ai: {},
         messages: [],
       };
@@ -215,6 +218,7 @@ async function handleApi(req, res) {
       if (!rawText) return sendJson(res, 400, { error: 'text is required' });
 
       const customerTime = nowTime();
+      conversation.isRead = false;
       conversation.messages.push({ sender: 'customer', text: rawText, time: customerTime });
 
       const domainConversation = createConversation({ channel: conversation.channel, customerName: conversation.name, sourceAccount: conversation.channel });
@@ -299,11 +303,60 @@ async function handleApi(req, res) {
       if (!text) return sendJson(res, 400, { error: 'text is required' });
 
       conversation.messages.push({ sender: 'human', text, time: nowTime() });
+      conversation.isRead = true;
       conversation.waitingHuman = false;
       conversation.status = '人工已回复';
       conversation.summary = '人工已介入处理';
       conversation.ai.handoff = '否';
       conversation.ai.handoffReason = '人工已完成本轮处理';
+      normalizeConversation(conversation);
+      await persist();
+      return sendJson(res, 200, { conversation });
+    } catch (err) {
+      return sendJson(res, 500, { error: err.message });
+    }
+  }
+
+  if (req.method === 'POST' && req.url === '/api/conversation-action') {
+    try {
+      const body = await parseBody(req);
+      const conversation = store.conversations.find((x) => x.id === body.conversationId);
+      if (!conversation) return sendJson(res, 404, { error: 'conversation not found' });
+
+      const action = String(body.action || '').trim();
+      const now = nowTime();
+
+      if (action === 'mark_read') {
+        conversation.isRead = true;
+        conversation.messages.push({ sender: 'system', text: '系统：已标记为已读', time: now });
+      } else if (action === 'toggle_archive') {
+        conversation.isArchived = !conversation.isArchived;
+        conversation.messages.push({ sender: 'system', text: `系统：已${conversation.isArchived ? '' : '取消'}归档`, time: now });
+      } else if (action === 'set_priority') {
+        const priority = ['low', 'normal', 'high'].includes(body.priority) ? body.priority : 'normal';
+        conversation.priority = priority;
+        const label = priority === 'high' ? '高优先级' : priority === 'low' ? '低优先级' : '普通优先级';
+        conversation.messages.push({ sender: 'system', text: `系统：已调整为${label}`, time: now });
+      } else if (action === 'waiting_material') {
+        conversation.waitingHuman = false;
+        conversation.status = '待客户补材料';
+        conversation.summary = '等待客户补充材料';
+        conversation.ai.handoff = '否';
+        conversation.ai.handoffReason = '等待客户补充材料';
+        conversation.isRead = true;
+        conversation.messages.push({ sender: 'system', text: '系统：已标记为等待客户补材料', time: now });
+      } else if (action === 'resolve_round') {
+        conversation.waitingHuman = false;
+        conversation.status = '本轮已完成';
+        conversation.summary = '本轮处理已完成，待后续新消息';
+        conversation.ai.handoff = '否';
+        conversation.ai.handoffReason = '本轮已完成';
+        conversation.isRead = true;
+        conversation.messages.push({ sender: 'system', text: '系统：已标记为本轮已完成', time: now });
+      } else {
+        return sendJson(res, 400, { error: 'unsupported action' });
+      }
+
       normalizeConversation(conversation);
       await persist();
       return sendJson(res, 200, { conversation });

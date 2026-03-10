@@ -40,6 +40,11 @@ const newConversationName = document.getElementById('newConversationName');
 const newConversationChannel = document.getElementById('newConversationChannel');
 const newConversationMessage = document.getElementById('newConversationMessage');
 const createConversationBtn = document.getElementById('createConversationBtn');
+const markReadBtn = document.getElementById('markReadBtn');
+const archiveBtn = document.getElementById('archiveBtn');
+const prioritySelect = document.getElementById('prioritySelect');
+const waitingMaterialBtn = document.getElementById('waitingMaterialBtn');
+const resolveBtn = document.getElementById('resolveBtn');
 
 async function api(url, options = {}) {
   const res = await fetch(url, {
@@ -104,6 +109,12 @@ function getStatusLabel(item) {
   return '跟进中';
 }
 
+function getPriorityLabel(priority) {
+  if (priority === 'high') return '高优先级';
+  if (priority === 'low') return '低优先级';
+  return '普通优先级';
+}
+
 function getConversationSignals(item) {
   const signals = [];
   const messages = item.messages || [];
@@ -113,6 +124,15 @@ function getConversationSignals(item) {
 
   if (hasHumanReply || item.status === '人工已回复') {
     signals.push({ label: '已人工介入', tone: 'normal' });
+  }
+  if (item.priority === 'high') {
+    signals.push({ label: '高优先级', tone: 'danger' });
+  }
+  if (item.isArchived) {
+    signals.push({ label: '已归档', tone: 'normal' });
+  }
+  if (!item.isRead) {
+    signals.push({ label: '未读', tone: 'warning' });
   }
   if (checklistCount >= 4) {
     signals.push({ label: '待补信息多', tone: 'warning' });
@@ -137,7 +157,10 @@ function getConversationPriority(item) {
   let score = 0;
 
   if (item.risk) score += 100;
+  if (item.priority === 'high') score += 60;
+  if (!item.isRead) score += 50;
   if (item.waitingHuman) score += 80;
+  if (item.isArchived) score -= 100;
   if (lastMessage?.sender === 'customer') score += 40;
   if (checklistCount >= 4) score += 20;
   if (item.ai?.trace?.mixed) score += 15;
@@ -151,6 +174,9 @@ function getPendingReason(item) {
   const lastMessage = messages[messages.length - 1];
   const checklistCount = (item.ai?.checklist || []).length;
 
+  if (item.isArchived) return '已归档，会话暂时收起';
+  if (item.status === '本轮已完成') return '本轮已处理完成，等新消息触发';
+  if (item.status === '待客户补材料') return '等待客户补齐材料后再推进';
   if (item.risk && item.waitingHuman) return '需人工接手，且存在风险';
   if (item.waitingHuman) return '待人工接手处理';
   if (item.risk) return '存在风险，暂不宜自动承诺';
@@ -215,6 +241,7 @@ function renderConversationList() {
           <div class="conversation-name">${item.name}</div>
           <div class="conversation-meta">${item.channel}</div>
         </div>
+        <div class="conversation-meta">${getPriorityLabel(item.priority)}${item.isArchived ? ' · 已归档' : ''}${item.isRead ? '' : ' · 未读'}</div>
         <div class="conversation-preview">${lastMsg}</div>
         <div class="summary-line">${item.summary || '暂无摘要'}</div>
         <div class="pending-reason">${pendingReason}</div>
@@ -228,6 +255,9 @@ function renderConversationList() {
         <div class="badges">
           ${item.waitingHuman ? '<span class="badge warning">待人工</span>' : ''}
           ${item.risk ? '<span class="badge danger">风险</span>' : ''}
+          ${item.isArchived ? '<span class="badge muted">已归档</span>' : ''}
+          ${!item.isRead ? '<span class="badge success">未读</span>' : ''}
+          <span class="badge">${getPriorityLabel(item.priority)}</span>
           ${(item.ai.intentLabels || item.ai.intents || [item.ai.intent]).map((tag) => `<span class="badge">${tag}</span>`).join('')}
         </div>
       </div>
@@ -246,6 +276,11 @@ function renderChatHeader(conversation) {
     <h2>${conversation.name}</h2>
     <p>${conversation.channel} · ${conversation.status || '跟进中'} · ${conversation.summary || '暂无摘要'}</p>
   `;
+
+  prioritySelect.value = conversation.priority || 'normal';
+  markReadBtn.textContent = conversation.isRead ? '已读' : '标记已读';
+  markReadBtn.disabled = Boolean(conversation.isRead);
+  archiveBtn.textContent = conversation.isArchived ? '取消归档' : '归档';
 }
 
 function renderChatOverview(conversation) {
@@ -256,6 +291,8 @@ function renderChatOverview(conversation) {
     { label: '主意图', value: ai.intentLabel || ai.intent || '通用咨询', tone: '' },
     { label: '风险', value: ai.risk || '无', tone: conversation.risk ? 'danger' : '' },
     { label: '待人工', value: conversation.waitingHuman ? '是' : '否', tone: conversation.waitingHuman ? 'warning' : '' },
+    { label: '优先级', value: getPriorityLabel(conversation.priority), tone: conversation.priority === 'high' ? 'danger' : '' },
+    { label: '已读', value: conversation.isRead ? '是' : '否', tone: conversation.isRead ? '' : 'warning' },
     { label: '当前动作', value: firstAction, tone: conversation.waitingHuman ? 'warning' : conversation.risk ? 'danger' : '' },
   ];
 
@@ -444,6 +481,18 @@ function updateMessageDraftHint() {
     : '仅用于本地测试，不会真的发给客户。';
 }
 
+async function applyConversationAction(action, extra = {}) {
+  const active = getActiveConversation();
+  if (!active) return;
+  const data = await api('/api/conversation-action', {
+    method: 'POST',
+    body: JSON.stringify({ conversationId: active.id, action, ...extra }),
+  });
+  const idx = state.conversations.findIndex((x) => x.id === data.conversation.id);
+  state.conversations[idx] = data.conversation;
+  render();
+}
+
 function render() {
   if (!state.conversations.length) return;
   const active = getActiveConversation();
@@ -512,6 +561,26 @@ takeoverBtn.addEventListener('click', async () => {
   const idx = state.conversations.findIndex((x) => x.id === data.conversation.id);
   state.conversations[idx] = data.conversation;
   render();
+});
+
+markReadBtn.addEventListener('click', async () => {
+  await applyConversationAction('mark_read');
+});
+
+archiveBtn.addEventListener('click', async () => {
+  await applyConversationAction('toggle_archive');
+});
+
+prioritySelect.addEventListener('change', async () => {
+  await applyConversationAction('set_priority', { priority: prioritySelect.value });
+});
+
+waitingMaterialBtn.addEventListener('click', async () => {
+  await applyConversationAction('waiting_material');
+});
+
+resolveBtn.addEventListener('click', async () => {
+  await applyConversationAction('resolve_round');
 });
 
 sendHumanReplyBtn.addEventListener('click', async () => {
