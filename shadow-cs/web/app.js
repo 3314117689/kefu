@@ -331,16 +331,18 @@ function renderInspector(conversation) {
   const actionTone = conversation.risk ? 'danger' : conversation.waitingHuman ? 'warning' : '';
   recommendedActions.innerHTML = actions.map((action, index) => `<button class="btn quick-action-btn ${actionTone}" data-index="${index}">${action.label}</button>`).join('');
   document.querySelectorAll('.quick-action-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (event) => {
       const nextText = actions[Number(btn.dataset.index)].text;
       const existing = humanReplyInput.value.trim();
-      humanReplyInput.value = existing ? `${existing}\n\n${nextText}` : nextText;
+      humanReplyInput.value = event.altKey || !existing ? nextText : `${existing}\n\n${nextText}`;
 
       const active = getActiveConversation();
       if (active) {
         state.humanDrafts[active.id] = humanReplyInput.value;
       }
 
+      updateDraftHint();
+      clearSuggestedBtn.disabled = getDraftBlocks().length < 2;
       humanReplyInput.focus();
     });
   });
