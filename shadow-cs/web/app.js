@@ -30,6 +30,25 @@ async function api(url, options = {}) {
   return data;
 }
 
+const intentTextMap = {
+  design_support: '设计支持',
+  coding_support: '编程支持',
+  academic_support: '学术支持',
+  revision_request: '修改需求',
+  material_check: '材料评估',
+  pricing: '报价咨询',
+  deadline: '工期咨询',
+  general_inquiry: '通用咨询',
+};
+
+function beautifyMessageText(text) {
+  let output = String(text || '');
+  for (const [raw, label] of Object.entries(intentTextMap)) {
+    output = output.replaceAll(raw, label);
+  }
+  return output;
+}
+
 function getActiveConversation() {
   return state.conversations.find((item) => item.id === state.activeConversationId) || state.conversations[0];
 }
@@ -170,14 +189,17 @@ function renderChatHeader(conversation) {
 }
 
 function renderMessages(conversation) {
-  messageList.innerHTML = conversation.messages.map((msg) => `
-    <div class="message-row ${msg.sender}">
-      <div class="message-bubble">
-        <div>${msg.text}</div>
-        <div class="message-meta">${msg.sender === 'customer' ? '客户' : msg.sender === 'ai' ? 'AI' : msg.sender === 'system' ? '系统' : '人工'} · ${msg.time}</div>
+  messageList.innerHTML = conversation.messages.map((msg) => {
+    const displayText = msg.sender === 'ai' ? beautifyMessageText(msg.text) : msg.text;
+    return `
+      <div class="message-row ${msg.sender}">
+        <div class="message-bubble">
+          <div>${displayText}</div>
+          <div class="message-meta">${msg.sender === 'customer' ? '客户' : msg.sender === 'ai' ? 'AI' : msg.sender === 'system' ? '系统' : '人工'} · ${msg.time}</div>
+        </div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
   messageList.scrollTop = messageList.scrollHeight;
 }
 
