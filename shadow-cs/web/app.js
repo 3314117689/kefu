@@ -329,7 +329,15 @@ function renderInspector(conversation) {
   recommendedActions.innerHTML = actions.map((action, index) => `<button class="btn quick-action-btn ${actionTone}" data-index="${index}">${action.label}</button>`).join('');
   document.querySelectorAll('.quick-action-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      humanReplyInput.value = actions[Number(btn.dataset.index)].text;
+      const nextText = actions[Number(btn.dataset.index)].text;
+      const existing = humanReplyInput.value.trim();
+      humanReplyInput.value = existing ? `${existing}\n\n${nextText}` : nextText;
+
+      const active = getActiveConversation();
+      if (active) {
+        state.humanDrafts[active.id] = humanReplyInput.value;
+      }
+
       humanReplyInput.focus();
     });
   });
@@ -414,7 +422,15 @@ humanReplyInput.addEventListener('input', () => {
 });
 
 useReplyBtn.addEventListener('click', () => {
-  humanReplyInput.value = getActiveConversation().ai.suggestedReply;
+  const nextText = getActiveConversation().ai.suggestedReply;
+  const existing = humanReplyInput.value.trim();
+  humanReplyInput.value = existing ? `${existing}\n\n${nextText}` : nextText;
+
+  const active = getActiveConversation();
+  if (active) {
+    state.humanDrafts[active.id] = humanReplyInput.value;
+  }
+
   humanReplyInput.focus();
 });
 
