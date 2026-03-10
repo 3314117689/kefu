@@ -116,28 +116,52 @@ function renderMessages(conversation) {
 
 function getRecommendedActions(conversation) {
   const actions = [];
+  const intentLabels = conversation.ai?.intentLabels || [];
+
+  if (conversation.risk) {
+    actions.push({ label: '先收背景材料', text: '这类需求我这边先不直接承诺，你先把背景、已有材料和目标发我，我先帮你整理成可评估的内容。' });
+    actions.push({ label: '避免直接承诺', text: '这条我先帮你梳理需求，但具体承接方式需要进一步确认，你先把材料和目标发我。' });
+  }
 
   if (conversation.waitingHuman) {
     actions.push({ label: '先确认需求范围', text: '这边我先帮你确认一下具体需求范围，你把交付内容、截止时间和现有材料一起发我。' });
+    actions.push({ label: '说明人工跟进', text: '这条我这边已经接手跟进了，你先把具体要求和已有材料发我，我整理后给你继续推进。' });
+  }
+
+  if (conversation.status === '人工已回复') {
+    actions.push({ label: '催回材料', text: '你把现有材料和具体要求发我，我这边接着往下看，别卡在半截。' });
+    actions.push({ label: '继续跟进', text: '我这边已经接上了，你把剩下没发的需求、截止时间和材料补齐，我继续帮你推进。' });
   }
 
   if (conversation.ai?.trace?.mixed) {
     actions.push({ label: '按模块补信息', text: '这条需求是混合的，你先分别把每一部分的具体要求、截止时间和现有材料发我，我这边按块帮你拆。' });
   }
 
-  if ((conversation.ai?.intentLabels || []).includes('报价咨询')) {
+  if (intentLabels.includes('报价咨询')) {
     actions.push({ label: '先不急着报价', text: '价格要结合需求范围和截止时间判断。你先把交付内容、时间要求和现有材料发我，我再给你评估。' });
   }
 
-  if ((conversation.ai?.intentLabels || []).includes('工期咨询')) {
+  if (intentLabels.includes('工期咨询')) {
     actions.push({ label: '先确认截止时间', text: '你先把最晚截止时间、当前完成到哪一步、还有哪些部分没做发我，我先判断能不能排。' });
+  }
+
+  if (intentLabels.includes('材料评估')) {
+    actions.push({ label: '先看现有材料', text: '你先把现有材料、原稿或附件发我，我先帮你看缺什么，再告诉你下一步怎么补。' });
   }
 
   if (!actions.length) {
     actions.push({ label: '补齐基础信息', text: '你先把具体需求、截止时间和现有材料发我，我先帮你判断怎么推进。' });
   }
 
-  return actions.slice(0, 3);
+  const deduped = [];
+  const seen = new Set();
+  for (const action of actions) {
+    if (seen.has(action.label)) continue;
+    seen.add(action.label);
+    deduped.push(action);
+  }
+
+  return deduped.slice(0, 4);
 }
 
 function renderInspector(conversation) {
@@ -164,7 +188,8 @@ function renderInspector(conversation) {
   suggestedReply.textContent = conversation.ai.suggestedReply;
   internalNote.textContent = conversation.ai.internalNote || '内部提示：先补齐需求范围、交付内容、截止时间和现有材料。';
   const actions = getRecommendedActions(conversation);
-  recommendedActions.innerHTML = actions.map((action, index) => `<button class="btn quick-action-btn" data-index="${index}">${action.label}</button>`).join('');
+  const actionTone = conversation.risk ? 'danger' : conversation.waitingHuman ? 'warning' : '';
+  recommendedActions.innerHTML = actions.map((action, index) => `<button class="btn quick-action-btn ${actionTone}" data-index="${index}">${action.label}</button>`).join('');
   document.querySelectorAll('.quick-action-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       humanReplyInput.value = actions[Number(btn.dataset.index)].text;
