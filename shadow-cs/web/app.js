@@ -191,11 +191,13 @@ function renderChatHeader(conversation) {
 
 function renderChatOverview(conversation) {
   const ai = conversation.ai || {};
+  const firstAction = getRecommendedActions(conversation)[0]?.label || '补齐基础信息';
   const items = [
     { label: '状态', value: conversation.status || '跟进中', tone: conversation.waitingHuman ? 'warning' : conversation.risk ? 'danger' : '' },
     { label: '主意图', value: ai.intentLabel || ai.intent || '通用咨询', tone: '' },
     { label: '风险', value: ai.risk || '无', tone: conversation.risk ? 'danger' : '' },
     { label: '待人工', value: conversation.waitingHuman ? '是' : '否', tone: conversation.waitingHuman ? 'warning' : '' },
+    { label: '当前动作', value: firstAction, tone: conversation.waitingHuman ? 'warning' : conversation.risk ? 'danger' : '' },
   ];
 
   chatOverviewBar.innerHTML = items.map((item) => `
