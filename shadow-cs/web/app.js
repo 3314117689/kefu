@@ -9,6 +9,7 @@ const messageList = document.getElementById('messageList');
 const aiSummary = document.getElementById('aiSummary');
 const suggestedReply = document.getElementById('suggestedReply');
 const internalNote = document.getElementById('internalNote');
+const recommendedActions = document.getElementById('recommendedActions');
 const tracePanel = document.getElementById('tracePanel');
 const messageInput = document.getElementById('messageInput');
 const humanReplyInput = document.getElementById('humanReplyInput');
@@ -112,6 +113,32 @@ function renderMessages(conversation) {
   messageList.scrollTop = messageList.scrollHeight;
 }
 
+function getRecommendedActions(conversation) {
+  const actions = [];
+
+  if (conversation.waitingHuman) {
+    actions.push({ label: '先确认需求范围', text: '这边我先帮你确认一下具体需求范围，你把交付内容、截止时间和现有材料一起发我。' });
+  }
+
+  if (conversation.ai?.trace?.mixed) {
+    actions.push({ label: '按模块补信息', text: '这条需求是混合的，你先分别把每一部分的具体要求、截止时间和现有材料发我，我这边按块帮你拆。' });
+  }
+
+  if ((conversation.ai?.intentLabels || []).includes('报价咨询')) {
+    actions.push({ label: '先不急着报价', text: '价格要结合需求范围和截止时间判断。你先把交付内容、时间要求和现有材料发我，我再给你评估。' });
+  }
+
+  if ((conversation.ai?.intentLabels || []).includes('工期咨询')) {
+    actions.push({ label: '先确认截止时间', text: '你先把最晚截止时间、当前完成到哪一步、还有哪些部分没做发我，我先判断能不能排。' });
+  }
+
+  if (!actions.length) {
+    actions.push({ label: '补齐基础信息', text: '你先把具体需求、截止时间和现有材料发我，我先帮你判断怎么推进。' });
+  }
+
+  return actions.slice(0, 3);
+}
+
 function renderInspector(conversation) {
   const info = [
     ['主意图', conversation.ai.intentLabel || conversation.ai.intent],
@@ -132,6 +159,14 @@ function renderInspector(conversation) {
 
   suggestedReply.textContent = conversation.ai.suggestedReply;
   internalNote.textContent = conversation.ai.internalNote || '内部提示：先补齐需求范围、交付内容、截止时间和现有材料。';
+  const actions = getRecommendedActions(conversation);
+  recommendedActions.innerHTML = actions.map((action, index) => `<button class="btn quick-action-btn" data-index="${index}">${action.label}</button>`).join('');
+  document.querySelectorAll('.quick-action-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      humanReplyInput.value = actions[Number(btn.dataset.index)].text;
+      humanReplyInput.focus();
+    });
+  });
   const traceView = {
     ...conversation.ai.trace,
     intents: conversation.ai.trace.intentLabels || conversation.ai.trace.intents,
