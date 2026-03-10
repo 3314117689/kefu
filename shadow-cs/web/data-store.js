@@ -6,6 +6,18 @@ const dataDir = path.join(__dirname, 'data');
 const dataFile = path.join(dataDir, 'conversations.json');
 const dbFile = path.join(dataDir, 'shadow-cs.sqlite');
 
+const INTENT_LABELS = {
+  design_support: '设计支持',
+  coding_support: '编程支持',
+  academic_support: '学术支持',
+  revision_request: '修改需求',
+  material_check: '材料评估',
+  pricing: '报价咨询',
+  deadline: '工期咨询',
+  general_inquiry: '通用咨询',
+  mixed_support: '混合需求',
+};
+
 const defaultData = {
   conversations: [
     {
@@ -100,6 +112,87 @@ function getSqlJs() {
   return sqlJsReady;
 }
 
+function formatIntentLabel(intent) {
+  return INTENT_LABELS[intent] || intent || '通用咨询';
+}
+
+function normalizeStringArray(input, fallback = []) {
+  if (Array.isArray(input)) {
+    return input.map((item) => String(item || '').trim()).filter(Boolean);
+  }
+  if (typeof input === 'string') {
+    return input
+      .split(/[、,，/|+\s]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [...fallback];
+}
+
+function normalizeMessage(message) {
+  if (!message || typeof message !== 'object') return null;
+  const sender = ['customer', 'ai', 'human', 'system'].includes(message.sender) ? message.sender : 'system';
+  const text = String(message.text || '').trim();
+  const time = String(message.time || '').trim() || '--:--';
+  if (!text) return null;
+  return { sender, text, time };
+}
+
+function normalizeConversation(conversation) {
+  const item = conversation && typeof conversation === 'object' ? { ...conversation } : {};
+  item.id = String(item.id || `conv_${Date.now()}`);
+  item.name = String(item.name || '未命名客户').trim() || '未命名客户';
+  item.channel = String(item.channel || '其他').trim() || '其他';
+  item.status = String(item.status || '跟进中').trim() || '跟进中';
+  item.waitingHuman = Boolean(item.waitingHuman || item.status === '待人工' || item.status === '人工接管中');
+  item.risk = Boolean(item.risk);
+  item.summary = String(item.summary || '').trim();
+
+  const ai = item.ai && typeof item.ai === 'object' ? { ...item.ai } : {};
+  const intents = normalizeStringArray(ai.intents, ai.intent ? [ai.intent] : []);
+  const intent = String(ai.intent || intents[0] || 'general_inquiry').trim() || 'general_inquiry';
+  const normalizedIntents = intents.length ? intents : [intent];
+  const intentLabels = normalizedIntents.map(formatIntentLabel);
+  const checklist = normalizeStringArray(ai.checklist, ['确认具体交付内容', '确认截止时间', '确认现有材料是否齐全']);
+  const trace = ai.trace && typeof ai.trace === 'object' ? { ...ai.trace } : {};
+
+  trace.route = normalizeStringArray(trace.route, ai.route ? [ai.route] : ['general-agent']);
+  trace.confidence = typeof trace.confidence === 'number' ? trace.confidence : null;
+  trace.notes = String(trace.notes || ai.handoffReason || '').trim() || '可由系统继续处理';
+  trace.riskHits = normalizeStringArray(trace.riskHits, []);
+  trace.intents = normalizeStringArray(trace.intents, normalizedIntents);
+  trace.intentLabels = normalizeStringArray(trace.intentLabels, trace.intents.map(formatIntentLabel));
+  trace.mixed = typeof trace.mixed === 'boolean' ? trace.mixed : trace.intents.length > 1;
+
+  ai.intent = intent;
+  ai.intentLabel = String(ai.intentLabel || formatIntentLabel(intent)).trim() || formatIntentLabel(intent);
+  ai.intents = normalizedIntents;
+  ai.intentLabels = intentLabels;
+  ai.route = String(ai.route || trace.route[trace.route.length - 1] || 'general-agent').trim() || 'general-agent';
+  ai.risk = String(ai.risk || (item.risk ? '高' : '无')).trim() || (item.risk ? '高' : '无');
+  ai.handoff = String(ai.handoff || (item.waitingHuman ? '是' : '否')).trim() || (item.waitingHuman ? '是' : '否');
+  ai.handoffReason = String(ai.handoffReason || (item.waitingHuman ? '待人工进一步处理' : '可由系统继续处理')).trim() || (item.waitingHuman ? '待人工进一步处理' : '可由系统继续处理');
+  ai.suggestedReply = String(ai.suggestedReply || ai.rawSuggestedReply || '你先把具体需求、截止时间和现有材料发我，我先帮你判断怎么推进。').trim();
+  ai.rawSuggestedReply = String(ai.rawSuggestedReply || ai.suggestedReply).trim();
+  ai.checklist = checklist;
+  ai.internalNote = String(ai.internalNote || `内部提示：${checklist.join('、')}。`).trim();
+  ai.trace = trace;
+
+  const messages = Array.isArray(item.messages)
+    ? item.messages.map(normalizeMessage).filter(Boolean)
+    : [];
+  item.messages = messages;
+
+  if (!item.summary) {
+    item.summary = trace.mixed
+      ? `混合需求：${intentLabels.join(' / ')}`
+      : `最近意图：${intentLabels.join(' / ')}`;
+  }
+
+  item.ai = ai;
+  return item;
+}
+
 function openDatabase(SQL) {
   ensureDataDir();
   const buffer = fs.existsSync(dbFile) ? fs.readFileSync(dbFile) : null;
@@ -129,7 +222,7 @@ function migrateLegacyJsonIfNeeded(db) {
     }
   }
 
-  const items = Array.isArray(seed.conversations) ? seed.conversations : [];
+  const items = Array.isArray(seed.conversations) ? seed.conversations.map(normalizeConversation) : [];
   const stmt = db.prepare('INSERT OR REPLACE INTO conversations (id, payload, updated_at) VALUES (?, ?, ?)');
   const now = new Date().toISOString();
   for (const conversation of items) {
@@ -148,7 +241,7 @@ async function loadStore() {
   const SQL = await getSqlJs();
   const db = openDatabase(SQL);
   const result = db.exec('SELECT payload FROM conversations ORDER BY updated_at DESC, id DESC;');
-  const conversations = (result[0]?.values || []).map(([payload]) => JSON.parse(payload));
+  const conversations = (result[0]?.values || []).map(([payload]) => normalizeConversation(JSON.parse(payload)));
   db.close();
   return { conversations };
 }
@@ -156,7 +249,7 @@ async function loadStore() {
 async function saveStore(data) {
   const SQL = await getSqlJs();
   const db = openDatabase(SQL);
-  const conversations = Array.isArray(data?.conversations) ? data.conversations : [];
+  const conversations = Array.isArray(data?.conversations) ? data.conversations.map(normalizeConversation) : [];
 
   db.run('DELETE FROM conversations;');
   const stmt = db.prepare('INSERT OR REPLACE INTO conversations (id, payload, updated_at) VALUES (?, ?, ?)');
@@ -174,4 +267,5 @@ module.exports = {
   saveStore,
   dataFile,
   dbFile,
+  normalizeConversation,
 };

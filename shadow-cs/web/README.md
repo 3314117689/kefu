@@ -44,6 +44,7 @@ shadow-cs/web/data/shadow-cs.sqlite
 ```
 
 如果目录里已有旧的 `shadow-cs/web/data/conversations.json`，首次启动时会自动迁移导入。
+`loadStore/saveStore` 现在会对历史会话做字段规范化，避免 `messages / intents / checklist / trace` 结构不稳定。
 服务重启后仍会保留。
 
 ## 当前能力
