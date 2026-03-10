@@ -39,6 +39,31 @@
 
       <div class="section-title">会话列表</div>
       <div class="section-tip">优先显示待人工、风险和混合需求</div>
+      <div id="sidebarStats" class="sidebar-stats"></div>
+      <div class="filters-card">
+        <div class="filter-group">
+          <label class="filter-label" for="statusFilter">状态筛选</label>
+          <select id="statusFilter" class="search">
+            <option value="all">全部状态</option>
+            <option value="新线索">新线索</option>
+            <option value="跟进中">跟进中</option>
+            <option value="待人工">待人工</option>
+            <option value="人工接管中">人工接管中</option>
+            <option value="人工已回复">人工已回复</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="channelFilter">渠道筛选</label>
+          <select id="channelFilter" class="search">
+            <option value="all">全部渠道</option>
+            <option value="企业微信">企业微信</option>
+            <option value="闲鱼">闲鱼</option>
+            <option value="淘宝">淘宝</option>
+            <option value="微信">微信</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+      </div>
       <div id="conversationList" class="conversation-list"></div>
     </aside>
 

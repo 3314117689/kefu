@@ -4,6 +4,10 @@ const state = {
   humanDrafts: {},
   draftSources: {},
   messageDrafts: {},
+  filters: {
+    status: 'all',
+    channel: 'all',
+  },
 };
 
 const conversationList = document.getElementById('conversationList');
@@ -29,6 +33,9 @@ const clearSuggestedBtn = document.getElementById('clearSuggestedBtn');
 const replaceReplyBtn = document.getElementById('replaceReplyBtn');
 const useReplyBtn = document.getElementById('useReplyBtn');
 const searchInput = document.getElementById('searchInput');
+const sidebarStats = document.getElementById('sidebarStats');
+const statusFilter = document.getElementById('statusFilter');
+const channelFilter = document.getElementById('channelFilter');
 const newConversationName = document.getElementById('newConversationName');
 const newConversationChannel = document.getElementById('newConversationChannel');
 const newConversationMessage = document.getElementById('newConversationMessage');
@@ -154,14 +161,38 @@ function getPendingReason(item) {
   return '当前可继续跟进';
 }
 
-function renderConversationList() {
+function getFilteredConversations() {
   const keyword = searchInput.value.trim();
-  const filtered = state.conversations.filter((item) => {
-    if (!keyword) return true;
-    return [item.name, item.channel, item.summary, item.messages[item.messages.length - 1]?.text || '']
+  return state.conversations.filter((item) => {
+    const matchesKeyword = !keyword || [item.name, item.channel, item.summary, item.messages[item.messages.length - 1]?.text || '']
       .join(' ')
       .includes(keyword);
+    const matchesStatus = state.filters.status === 'all' || (item.status || '') === state.filters.status;
+    const matchesChannel = state.filters.channel === 'all' || (item.channel || '') === state.filters.channel;
+    return matchesKeyword && matchesStatus && matchesChannel;
   });
+}
+
+function renderSidebarStats(items) {
+  const waitingHumanCount = items.filter((item) => item.waitingHuman).length;
+  const riskCount = items.filter((item) => item.risk).length;
+  const mixedCount = items.filter((item) => item.ai?.trace?.mixed).length;
+  sidebarStats.innerHTML = [
+    { label: '当前结果', value: items.length },
+    { label: '待人工', value: waitingHumanCount },
+    { label: '风险单', value: riskCount },
+    { label: '混合需求', value: mixedCount },
+  ].map((item) => `
+    <div class="sidebar-stat">
+      <div class="sidebar-stat-label">${item.label}</div>
+      <div class="sidebar-stat-value">${item.value}</div>
+    </div>
+  `).join('');
+}
+
+function renderConversationList() {
+  const filtered = getFilteredConversations();
+  renderSidebarStats(filtered);
 
   const ranked = filtered.sort((a, b) => {
     const diff = getConversationPriority(b) - getConversationPriority(a);
@@ -562,6 +593,14 @@ useReplyBtn.addEventListener('click', () => {
 });
 
 searchInput.addEventListener('input', renderConversationList);
+statusFilter.addEventListener('change', () => {
+  state.filters.status = statusFilter.value;
+  renderConversationList();
+});
+channelFilter.addEventListener('change', () => {
+  state.filters.channel = channelFilter.value;
+  renderConversationList();
+});
 
 createConversationBtn.addEventListener('click', async () => {
   const name = newConversationName.value.trim();
