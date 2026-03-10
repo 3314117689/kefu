@@ -1,6 +1,7 @@
 const state = {
   activeConversationId: null,
   conversations: [],
+  humanDrafts: {},
 };
 
 const conversationList = document.getElementById('conversationList');
@@ -52,6 +53,18 @@ function beautifyMessageText(text) {
 
 function getActiveConversation() {
   return state.conversations.find((item) => item.id === state.activeConversationId) || state.conversations[0];
+}
+
+function switchConversation(nextId) {
+  const currentId = state.activeConversationId;
+  if (currentId && currentId !== nextId) {
+    state.humanDrafts[currentId] = humanReplyInput.value;
+  }
+
+  state.activeConversationId = nextId;
+  messageInput.value = '';
+  humanReplyInput.value = state.humanDrafts[nextId] || '';
+  render();
 }
 
 function getStatusTone(item) {
@@ -176,8 +189,7 @@ function renderConversationList() {
 
   document.querySelectorAll('.conversation-item').forEach((el) => {
     el.addEventListener('click', () => {
-      state.activeConversationId = el.dataset.id;
-      render();
+      switchConversation(el.dataset.id);
     });
   });
 }
@@ -337,6 +349,7 @@ function render() {
   renderChatOverview(active);
   renderMessages(active);
   renderInspector(active);
+  humanReplyInput.value = state.humanDrafts[active.id] || humanReplyInput.value || '';
 }
 
 async function loadConversations() {
@@ -389,8 +402,15 @@ sendHumanReplyBtn.addEventListener('click', async () => {
   });
   const idx = state.conversations.findIndex((x) => x.id === data.conversation.id);
   state.conversations[idx] = data.conversation;
+  state.humanDrafts[active.id] = '';
   humanReplyInput.value = '';
   render();
+});
+
+humanReplyInput.addEventListener('input', () => {
+  const active = getActiveConversation();
+  if (!active) return;
+  state.humanDrafts[active.id] = humanReplyInput.value;
 });
 
 useReplyBtn.addEventListener('click', () => {
