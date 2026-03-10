@@ -48,6 +48,32 @@ function getStatusLabel(item) {
   return '跟进中';
 }
 
+function getConversationSignals(item) {
+  const signals = [];
+  const messages = item.messages || [];
+  const lastMessage = messages[messages.length - 1];
+  const hasHumanReply = messages.some((msg) => msg.sender === 'human');
+  const checklistCount = (item.ai?.checklist || []).length;
+
+  if (hasHumanReply || item.status === '人工已回复') {
+    signals.push({ label: '已人工介入', tone: 'normal' });
+  }
+  if (checklistCount >= 4) {
+    signals.push({ label: '待补信息多', tone: 'warning' });
+  }
+  if (lastMessage?.sender === 'customer') {
+    signals.push({ label: '客户刚回复', tone: 'normal' });
+  }
+  if (item.ai?.trace?.mixed) {
+    signals.push({ label: '混合需求', tone: 'mixed' });
+  }
+  if (item.risk) {
+    signals.push({ label: '高优先风险', tone: 'danger' });
+  }
+
+  return signals.slice(0, 4);
+}
+
 function renderConversationList() {
   const keyword = searchInput.value.trim();
   const filtered = state.conversations.filter((item) => {
@@ -66,6 +92,7 @@ function renderConversationList() {
     const lastMsg = item.messages[item.messages.length - 1]?.text || '暂无消息';
     const statusTone = getStatusTone(item);
     const statusLabel = getStatusLabel(item);
+    const signals = getConversationSignals(item);
     return `
       <div class="conversation-item ${item.id === state.activeConversationId ? 'active' : ''}" data-id="${item.id}">
         <div class="conversation-top">
@@ -77,6 +104,9 @@ function renderConversationList() {
         <div class="conversation-bottom">
           <div class="conversation-meta"><span class="status-pill ${statusTone}">${statusLabel}</span>${item.ai?.handoffReason ? ` · ${item.ai.handoffReason}` : ''}</div>
           <div class="conversation-meta">${item.messages[item.messages.length - 1]?.time || '--:--'}</div>
+        </div>
+        <div class="signals">
+          ${signals.map((signal) => `<span class="signal-pill ${signal.tone}">${signal.label}</span>`).join('')}
         </div>
         <div class="badges">
           ${item.waitingHuman ? '<span class="badge warning">待人工</span>' : ''}

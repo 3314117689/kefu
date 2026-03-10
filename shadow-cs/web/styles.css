@@ -32,6 +32,11 @@ body { margin: 0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", san
 .conversation-name { font-weight: 600; }
 .conversation-preview, .conversation-meta { color: var(--muted); font-size: 12px; }
 .summary-line { margin-top: 6px; font-size: 12px; color: #334155; line-height: 1.5; }
+.signals { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.signal-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; }
+.signal-pill.warning { background: #fff7ed; color: #c2410c; }
+.signal-pill.danger { background: #fef2f2; color: #b91c1c; }
+.signal-pill.mixed { background: #f5f3ff; color: #6d28d9; }
 .badges { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
 .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
 .badge.warning { background: #fff7ed; color: #c2410c; }
